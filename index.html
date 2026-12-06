@@ -7,107 +7,90 @@
   <meta name="theme-color" content="#203d32">
   <title>NODUM — веб-студия</title>
   <link rel="stylesheet" href="style.css">
+  <script src="hero-motion.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">К содержанию</a>
-  <header class="site-header frame">
-    <a class="wordmark" href="#top" aria-label="NODUM, на главную">NODUM</a>
-    <nav class="site-nav" aria-label="Навигация по сайту">
-      <a href="#services">Услуги</a>
-      <a class="nav-brief" href="#brief">Обсудить сайт</a>
-    </nav>
-  </header>
+  <div class="site-top">
+    <header class="site-header frame">
+      <a class="wordmark" href="#top" aria-label="NODUM, на главную">NODUM</a>
+      <nav class="site-nav" aria-label="Навигация по сайту">
+        <a href="#services">Услуги</a>
+        <a class="nav-brief" href="#brief">Обсудить сайт</a>
+      </nav>
+    </header>
+  </div>
 
-  <main class="frame" id="main">
+  <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Независимая веб-студия</p>
-        <h1 id="hero-title">Сайты <em>с характером.</em></h1>
-      </div>
+      <div class="hero-layout frame">
+        <div class="hero-copy">
+          <p class="eyebrow">Независимая веб-студия</p>
+          <h1 id="hero-title">Сайты <em>с характером.</em></h1>
+        </div>
 
-      <div class="hero-mark">
-        <div class="mark-guide" aria-hidden="true"></div>
-        <svg class="mark-art" viewBox="0 0 1115 1115" role="img" aria-labelledby="nodum-mark-title">
-          <title id="nodum-mark-title">Фирменный знак NODUM</title>
-          <defs>
-            <image id="nodum-arms-source" href="assets/nodum-arms.png" x="70" y="86.25" width="976" height="942" />
-            <!-- These complementary clips follow the empty gap between the two strokes. -->
-            <clipPath id="nodum-ivory-clip">
-              <path d="M0 0H815V532L300 573V1115H0Z" />
-            </clipPath>
-            <clipPath id="nodum-sage-clip">
-              <path d="M815 0H1115V1115H300V573L815 532Z" />
-            </clipPath>
-            <radialGradient id="nodum-star-glow">
-              <stop stop-color="#fcffdd" stop-opacity=".85" />
-              <stop offset=".19" stop-color="#f0ffb3" stop-opacity=".65" />
-              <stop offset=".44" stop-color="#ddeb9b" stop-opacity=".29" />
-              <stop offset=".75" stop-color="#d2e793" stop-opacity=".045" />
-              <stop offset="1" stop-color="#d2e793" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <circle class="mark-halo" cx="557.5" cy="557.5" r="275" fill="url(#nodum-star-glow)" />
-          <image class="mark-rest" href="assets/nodum-arms.png" x="70" y="86.25" width="976" height="942" />
-          <g class="mark-orbit">
-            <g class="mark-half mark-half-ivory">
-              <use href="#nodum-arms-source" clip-path="url(#nodum-ivory-clip)" />
-            </g>
-            <g class="mark-half mark-half-sage">
-              <use href="#nodum-arms-source" clip-path="url(#nodum-sage-clip)" />
-            </g>
-          </g>
-          <image class="mark-star" href="assets/nodum-star.png" x="489" y="487.25" width="137" height="141" />
-        </svg>
-      </div>
+        <div class="hero-visual" role="img" aria-label="Фирменный знак NODUM, две части буквы N и звезда в центре">
+          <svg class="hero-mark-preview" viewBox="0 0 1115 1115" aria-hidden="true">
+            <circle cx="557.5" cy="557.5" r="542" fill="none" stroke="#698779" />
+            <image href="assets/nodum-arms.png" x="70" y="86.25" width="976" height="942" />
+            <image href="assets/nodum-star.png" x="489" y="487.25" width="137" height="141" />
+          </svg>
+          <canvas class="hero-orbit-guide" aria-hidden="true" hidden></canvas>
+          <canvas class="hero-scene-effects" aria-hidden="true" hidden></canvas>
+          <canvas class="hero-scene" aria-hidden="true" hidden></canvas>
+        </div>
 
-      <div class="hero-bottom">
-        <p>Проектируем и собираем сайты для бизнеса. Помогаем рассказать о продукте и упростить путь от первого визита до заявки.</p>
-        <a class="button button-lime" href="#brief">Обсудить сайт</a>
+        <div class="hero-bottom">
+          <p>Проектируем и собираем сайты для бизнеса. Помогаем рассказать о продукте и упростить путь от первого визита до заявки.</p>
+          <a class="button button-lime" href="#brief">Обсудить сайт</a>
+        </div>
       </div>
     </section>
 
-    <section class="services section-grid" id="services" aria-labelledby="services-title">
-      <div class="section-intro">
-        <p class="eyebrow">Услуги</p>
-        <h2 id="services-title">От идеи<br>до запуска.</h2>
-      </div>
-      <div class="service-list">
-        <details>
-          <summary>Лендинги</summary>
-          <p>Собираем рассказ об одном продукте или услуге на одной странице, от первого экрана до формы заявки.</p>
-        </details>
-        <details>
-          <summary>Сайты для бизнеса</summary>
-          <p>Проектируем отдельные страницы для услуг, работ и контактов, чтобы посетители быстро находили нужное.</p>
-        </details>
-        <details>
-          <summary>Редизайн</summary>
-          <p>Пересматриваем структуру и визуальный стиль действующего сайта. Начинаем со страниц, которыми клиенты пользуются чаще всего.</p>
-        </details>
-      </div>
-    </section>
+    <div class="frame">
+      <section class="services section-grid" id="services" aria-labelledby="services-title">
+        <div class="section-intro">
+          <p class="eyebrow">Услуги</p>
+          <h2 id="services-title">От идеи<br>до запуска.</h2>
+        </div>
+        <div class="service-list">
+          <details>
+            <summary>Лендинги</summary>
+            <p>Собираем рассказ об одном продукте или услуге на одной странице, от первого экрана до формы заявки.</p>
+          </details>
+          <details>
+            <summary>Сайты для бизнеса</summary>
+            <p>Проектируем отдельные страницы для услуг, работ и контактов, чтобы посетители быстро находили нужное.</p>
+          </details>
+          <details>
+            <summary>Редизайн</summary>
+            <p>Пересматриваем структуру и визуальный стиль действующего сайта. Начинаем со страниц, которыми клиенты пользуются чаще всего.</p>
+          </details>
+        </div>
+      </section>
 
-    <section class="brief section-grid" id="brief" aria-labelledby="brief-title">
-      <div class="section-intro">
-        <h2 id="brief-title">С чего начнём?</h2>
-        <p>Коротко опиши задачу. Бриф можно скачать и отправить команде.</p>
-      </div>
-      <form class="brief-form">
-        <label for="site-type">Тип сайта</label>
-        <select id="site-type" name="site_type">
-          <option>Пока не уверен</option>
-          <option>Лендинг</option>
-          <option>Сайт для бизнеса</option>
-          <option>Редизайн</option>
-        </select>
-        <label for="task">В двух словах о задаче</label>
-        <textarea id="task" name="task" rows="3" maxlength="1600" required placeholder="Например, нужен сайт для кофейни с меню и адресом."></textarea>
-        <button class="button button-dark" type="submit">Скачать бриф</button>
-        <p class="form-status" role="status"></p>
-        <noscript>Для скачивания текстового брифа включи JavaScript.</noscript>
-      </form>
-    </section>
+      <section class="brief section-grid" id="brief" aria-labelledby="brief-title">
+        <div class="section-intro">
+          <h2 id="brief-title">С чего начнём?</h2>
+          <p>Коротко опиши задачу. Бриф можно скачать и отправить команде.</p>
+        </div>
+        <form class="brief-form">
+          <label for="site-type">Тип сайта</label>
+          <select id="site-type" name="site_type">
+            <option>Пока не уверен</option>
+            <option>Лендинг</option>
+            <option>Сайт для бизнеса</option>
+            <option>Редизайн</option>
+          </select>
+          <label for="task">В двух словах о задаче</label>
+          <textarea id="task" name="task" rows="3" maxlength="1600" required placeholder="Например, нужен сайт для кофейни с меню и адресом."></textarea>
+          <button class="button button-dark" type="submit">Скачать бриф</button>
+          <p class="form-status" role="status"></p>
+          <noscript>Для скачивания текстового брифа включи JavaScript.</noscript>
+        </form>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer frame">
