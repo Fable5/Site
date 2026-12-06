@@ -48,28 +48,93 @@
       </div>
     </section>
 
-    <div class="frame">
-      <section class="services section-grid" id="services" aria-labelledby="services-title">
-        <div class="section-intro">
-          <p class="eyebrow">Услуги</p>
-          <h2 id="services-title">От идеи<br>до запуска.</h2>
+    <section class="services" id="services" aria-label="Услуги" data-chapter="site">
+      <div class="service-stars" aria-hidden="true">
+        <div class="service-star-set" data-stars="site">
+          <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
-        <div class="service-list">
-          <details>
-            <summary>Лендинги</summary>
-            <p>Собираем рассказ об одном продукте или услуге на одной странице, от первого экрана до формы заявки.</p>
-          </details>
-          <details>
-            <summary>Сайты для бизнеса</summary>
-            <p>Проектируем отдельные страницы для услуг, работ и контактов, чтобы посетители быстро находили нужное.</p>
-          </details>
-          <details>
-            <summary>Редизайн</summary>
-            <p>Пересматриваем структуру и визуальный стиль действующего сайта. Начинаем со страниц, которыми клиенты пользуются чаще всего.</p>
-          </details>
+        <div class="service-star-set" data-stars="bot">
+          <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
-      </section>
+        <div class="service-star-set" data-stars="packages">
+          <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
+        </div>
+      </div>
+      <div class="services-layout frame">
+        <div class="service-tabs" role="tablist" aria-label="Направления" hidden>
+          <button type="button" role="tab" id="tab-bot" aria-controls="chapter-bot" aria-selected="false" tabindex="-1">
+            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Тг бот"></span>Тг бот</span>
+          </button>
+          <button type="button" role="tab" id="tab-site" aria-controls="chapter-site" aria-selected="true">
+            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Сайт"></span>Сайт</span>
+          </button>
+          <button type="button" role="tab" id="tab-packages" aria-controls="chapter-packages" aria-selected="false" tabindex="-1">
+            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Пакеты услуг"></span>Пакеты услуг</span>
+          </button>
+        </div>
 
+        <div class="service-chapters">
+          <div class="service-chapter" id="chapter-bot" role="tabpanel" aria-labelledby="tab-bot" aria-hidden="true" tabindex="0" data-state="idle" inert>
+            <div class="chapter-copy">
+              <h2>Тг бот</h2>
+              <p class="chapter-question">Отвечаете на одни и те же вопросы?</p>
+              <p>Бот в Telegram покажет услуги, ответит на частые вопросы и передаст вам заявку.</p>
+            </div>
+            <div class="chapter-gallery-window">
+              <div class="chapter-gallery" aria-label="Возможности бота">
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Приём заявок</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Каталог услуг</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Частые вопросы</figcaption></figure>
+              </div>
+            </div>
+            <div class="chapter-price">
+              <p class="chapter-price-label">Ориентир по цене</p>
+              <p class="chapter-price-amount"><span>от</span> 25&nbsp;000&nbsp;₽</p>
+            </div>
+          </div>
+
+          <div class="service-chapter" id="chapter-site" role="tabpanel" aria-labelledby="tab-site" tabindex="0" data-state="active">
+            <div class="chapter-copy">
+              <h2>Сайт</h2>
+              <p class="chapter-question">Клиентам приходится искать всё по разным ссылкам?</p>
+              <p>Соберём услуги, примеры работ и контакты в одном месте, чтобы было проще выбрать и оставить заявку.</p>
+            </div>
+            <div class="chapter-gallery-window">
+              <div class="chapter-gallery" aria-label="Форматы сайтов">
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Сайт для бизнеса</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Лендинг</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Редизайн</figcaption></figure>
+              </div>
+            </div>
+            <div class="chapter-price">
+              <p class="chapter-price-label">Ориентир по цене</p>
+              <p class="chapter-price-amount"><span>от</span> 45&nbsp;000&nbsp;₽</p>
+            </div>
+          </div>
+
+          <div class="service-chapter" id="chapter-packages" role="tabpanel" aria-labelledby="tab-packages" aria-hidden="true" tabindex="0" data-state="idle" inert>
+            <div class="chapter-copy">
+              <h2>Пакеты услуг</h2>
+              <p class="chapter-question">Нужно запустить несколько вещей сразу?</p>
+              <p>Можно собрать сайт и бота вместе. Подберём состав работ под вашу задачу.</p>
+            </div>
+            <div class="chapter-gallery-window">
+              <div class="chapter-gallery" aria-label="Варианты пакетов">
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Сайт + бот</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Запуск сайта</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Запуск бота</figcaption></figure>
+              </div>
+            </div>
+            <div class="chapter-price">
+              <p class="chapter-price-label">Ориентир по цене</p>
+              <p class="chapter-price-amount"><span>от</span> 65&nbsp;000&nbsp;₽</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="frame">
       <section class="brief section-grid" id="brief" aria-labelledby="brief-title">
         <div class="section-intro">
           <h2 id="brief-title">С чего начнём?</h2>
