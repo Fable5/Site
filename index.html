@@ -8,42 +8,56 @@
   <title>NODUM — веб-студия</title>
   <link rel="stylesheet" href="style.css">
   <script src="hero-motion.js" defer></script>
-  <script src="script.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">К содержанию</a>
   <div class="site-top">
     <header class="site-header frame">
-      <a class="wordmark" href="#top" aria-label="NODUM, на главную">NODUM</a>
       <nav class="site-nav" aria-label="Навигация по сайту">
         <a href="#services">Услуги</a>
-        <a class="nav-brief" href="#brief">Обсудить сайт</a>
       </nav>
     </header>
   </div>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-layout frame">
-        <div class="hero-copy">
-          <p class="eyebrow">Независимая веб-студия</p>
-          <h1 id="hero-title">Сайты <em>с характером.</em></h1>
-        </div>
+      <div class="hero-screen">
+        <div class="hero-layout frame">
+          <h1 class="visually-hidden" id="hero-title">NODUM</h1>
 
-        <div class="hero-visual" role="img" aria-label="Фирменный знак NODUM, две части буквы N и звезда в центре">
-          <svg class="hero-mark-preview" viewBox="0 0 1115 1115" aria-hidden="true">
-            <circle cx="557.5" cy="557.5" r="542" fill="none" stroke="#698779" />
-            <image href="assets/nodum-arms.png" x="70" y="86.25" width="976" height="942" />
-            <image href="assets/nodum-star.png" x="489" y="487.25" width="137" height="141" />
-          </svg>
-          <canvas class="hero-orbit-guide" aria-hidden="true" hidden></canvas>
-          <canvas class="hero-scene-effects" aria-hidden="true" hidden></canvas>
-          <canvas class="hero-scene" aria-hidden="true" hidden></canvas>
-        </div>
+          <div class="hero-stage">
+            <div class="hero-copy">
+              <h2>
+                <span class="hero-copy-brand">NODUM</span>
+                Сайты и Telegram‑боты для бизнеса
+              </h2>
+              <p>Автоматизируем приём заявок, запись клиентов и ответы на частые вопросы.</p>
+            </div>
 
-        <div class="hero-bottom">
-          <p>Проектируем и собираем сайты для бизнеса. Помогаем рассказать о продукте и упростить путь от первого визита до заявки.</p>
-          <a class="button button-lime" href="#brief">Обсудить сайт</a>
+            <div class="hero-art">
+              <div class="hero-visual" role="img" aria-label="Фирменный знак NODUM, две части буквы N и звезда в центре">
+                <svg class="hero-mark-preview" viewBox="0 0 1115 1115" aria-hidden="true">
+                  <circle cx="557.5" cy="557.5" r="542" fill="none" stroke="#698779" />
+                  <image href="assets/nodum-arms.png" x="70" y="86.25" width="976" height="942" />
+                  <image href="assets/nodum-star.png" x="489" y="487.25" width="137" height="141" />
+                </svg>
+                <canvas class="hero-orbit-guide" aria-hidden="true" hidden></canvas>
+                <canvas class="hero-scene-effects" aria-hidden="true" hidden></canvas>
+                <canvas class="hero-scene" aria-hidden="true" hidden></canvas>
+              </div>
+
+              <ol class="hero-words" role="list">
+                <li class="hero-word">разработка</li>
+                <li class="hero-word hero-word-long">автоматизация</li>
+                <li class="hero-word hero-word-short">дизайн</li>
+                <li class="hero-word hero-word-short">NODUM</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="hero-bottom">
+            <a class="hero-scroll-cue" href="#services">К услугам <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
       </div>
     </section>
