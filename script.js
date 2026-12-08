@@ -279,77 +279,139 @@ function initServiceChapters() {
 function initPriceDetails(section, reduceMotion) {
   const details = document.querySelector('#price-details');
   const title = details.querySelector('#price-details-title');
-  const disc = details.querySelector('.price-details-disc');
-  const rim = details.querySelector('.price-details-rim');
+  const hole = details.querySelector('.price-black-hole');
   const service = details.querySelector('.price-details-service');
   const list = details.querySelector('.price-details-list');
   const page = document.documentElement;
+  const labelOrigin = 'var(--item-center) var(--item-origin) scale(.5)';
+  const labelFlights = [
+    { angle: 178, duration: 1080 },
+    { angle: -170, duration: 1050 },
+    { angle: -174, duration: 1100 },
+    { angle: 142, duration: 1000 }
+  ];
+  const flightPoses = [
+    [0, 1], [.14, 1.02], [.28, .96], [.41, .83], [.54, .58],
+    [.67, .27], [.8, .05], [.91, -.028], [1, 0]
+  ];
+  const formationDuration = 2000;
   let trigger;
+  let holeScene;
   let iconSpin;
+  let animations = [];
   let frame = 0;
-  let spread = 0;
-  let rotation = 0;
   let closing = false;
 
-  const layers = 12;
-  for (let index = 0; index < layers; index++) {
-    const layer = document.createElement('span');
-    layer.style.setProperty('--disc-layer', index / layers - .5);
-    rim.append(layer);
-  }
-
-  function paintDisc() {
-    const scale = .22 + .78 * spread;
-    const pitch = 38 - 22 * spread;
-    const yaw = -33 + 13 * spread;
-    disc.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg) rotateZ(${rotation}deg) scale(${scale})`;
-    disc.style.setProperty('--projection-visibility', Math.max(0, (spread - .35) / .65));
-    list.style.opacity = Math.min(1, Math.max(0, (spread - .4) / .5));
-  }
-
   function stopMotion() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
     cancelAnimationFrame(frame);
     frame = 0;
     page.classList.remove('price-details-returning');
   }
 
-  function animateDisc(opening, finish) {
+  function expandHole() {
     stopMotion();
-    const endSpread = opening ? 1 : 0;
+    if (holeScene === undefined) holeScene = initPriceBlackHole(hole, reduceMotion, formationDuration);
+    holeScene?.start();
+    if (reduceMotion.matches) return;
 
+    const fallbackReveal = holeScene ? null : hole.querySelector('.price-black-hole-fallback').animate([
+      { opacity: 0, clipPath: 'circle(19%)', transform: 'scale(.035)' },
+      { opacity: 1, clipPath: 'circle(34%)', transform: 'scale(.21)', offset: .2 },
+      { opacity: 1, clipPath: 'circle(72%)', transform: 'scale(1)' }
+    ], { duration: formationDuration, easing: 'cubic-bezier(.3, .22, .45, 1)' });
+
+    const viewportWidth = page.clientWidth;
+    const viewportHeight = window.innerHeight;
+    const topEntryDrift = window.matchMedia('(max-width: 680px)').matches ? .60 : -.11;
+    const scrollInset = (parseFloat(getComputedStyle(page).scrollPaddingTop) || 0) +
+      (parseFloat(getComputedStyle(details).scrollMarginTop) || 0);
+    const scrollTarget = window.scrollY + details.getBoundingClientRect().top - scrollInset;
+    const scrollLimit = page.scrollHeight - viewportHeight;
+    const scrollOffset = Math.min(scrollLimit, Math.max(0, scrollTarget)) - window.scrollY;
+    const items = [...list.children];
+    const itemBounds = items.map(label => label.getBoundingClientRect());
+    const labels = items.map((label, index) => {
+      const { angle, duration } = labelFlights[index];
+      const { left, top, width, height } = itemBounds[index];
+      const centerX = left + width / 2;
+      const centerY = top + height / 2;
+      const radians = angle * Math.PI / 180;
+      const cosine = Math.abs(Math.cos(radians));
+      const sine = Math.abs(Math.sin(radians));
+      const clearanceX = (width * cosine + height * sine) / 2 + 36;
+      const clearanceY = (width * sine + height * cosine) / 2 + 36;
+      const [x, y] = [
+        [viewportWidth * topEntryDrift, scrollOffset - centerY - clearanceY],
+        [viewportWidth - centerX + clearanceX, -viewportHeight * .11],
+        [viewportWidth * .07, scrollLimit - window.scrollY + viewportHeight - centerY + clearanceY],
+        [-centerX - clearanceX, viewportHeight * .09]
+      ][index];
+      const distance = Math.hypot(x, y);
+      const bend = Math.min(145, viewportWidth * .24, distance * .34) / distance;
+      const pull = index === 2 ? .1 : .42;
+      const controlX = x * pull - y * bend;
+      const controlY = y * pull + x * bend;
+      const flight = flightPoses.map(([offset, turn]) => {
+        const remaining = 1 - offset;
+        const curve = 2 * remaining * offset;
+        const tx = remaining ** 2 * x + curve * controlX;
+        const ty = remaining ** 2 * y + curve * controlY;
+        return {
+          offset,
+          opacity: Math.min(1, offset * 4),
+          transform: `var(--item-center) translate(${tx}px, ${ty}px) rotate(${angle * turn}deg) scale(${.82 + offset * .18})`
+        };
+      });
+      return label.animate(flight, {
+        delay: 510 + index * 100,
+        duration,
+        easing: 'cubic-bezier(.43, .14, .31, .94)',
+        fill: 'backwards'
+      });
+    });
+    animations = labels;
+    if (fallbackReveal) animations.push(fallbackReveal);
+  }
+
+  function collapseHole() {
     if (reduceMotion.matches) {
-      spread = endSpread;
-      rotation = 0;
-      paintDisc();
-      if (!opening) section.scrollIntoView({ block: 'start', behavior: 'instant' });
-      finish?.();
+      section.scrollIntoView({ block: 'start', behavior: 'instant' });
+      finishClosing();
       return;
     }
 
-    const startSpread = spread;
-    const startRotation = rotation;
-    const endRotation = (Math.floor(rotation / 360) + 1) * 360;
+    const elements = [hole, ...list.children];
+    const currentFrames = elements.map(element => {
+      const { opacity, transform } = getComputedStyle(element);
+      return { opacity, transform };
+    });
+    stopMotion();
+
+    const duration = 710;
+    animations = elements.map((element, index) => element.animate([
+      currentFrames[index],
+      { opacity: 0, transform: element === hole ? 'scale(.035)' : labelOrigin }
+    ], {
+      duration: element === hole ? duration : 410,
+      easing: 'cubic-bezier(.5, 0, .65, 1)',
+      fill: 'forwards'
+    }));
+
     const startScroll = window.scrollY;
     const scrollDistance = section.getBoundingClientRect().top;
     const startTime = performance.now();
-    const duration = opening ? 1080 : 970;
-    if (!opening) page.classList.add('price-details-returning');
+    page.classList.add('price-details-returning');
 
     function tick(now) {
       const time = Math.min(1, Math.max(0, (now - startTime) / duration));
       const eased = (1 - Math.cos(Math.PI * time)) / 2;
-      spread = startSpread + (endSpread - startSpread) * eased;
-      rotation = startRotation + (endRotation - startRotation) * eased;
-      paintDisc();
-      if (!opening) window.scrollTo({ top: startScroll + scrollDistance * eased, behavior: 'instant' });
+      window.scrollTo({ top: startScroll + scrollDistance * eased, behavior: 'instant' });
 
       if (time < 1) frame = requestAnimationFrame(tick);
-      else {
-        frame = 0;
-        finish?.();
-      }
+      else finishClosing();
     }
-    paintDisc();
     frame = requestAnimationFrame(tick);
   }
 
@@ -358,9 +420,9 @@ function initPriceDetails(section, reduceMotion) {
     trigger = null;
     closing = false;
     details.hidden = true;
+    holeScene?.stop();
     stopMotion();
     iconSpin?.cancel();
-    spread = rotation = 0;
   }
 
   function finishClosing() {
@@ -378,7 +440,7 @@ function initPriceDetails(section, reduceMotion) {
     if (closing) return;
 
     closing = true;
-    animateDisc(false, finishClosing);
+    collapseHole();
   }
 
   for (const button of section.querySelectorAll('.price-details-trigger')) {
@@ -400,7 +462,7 @@ function initPriceDetails(section, reduceMotion) {
       list.replaceChildren(items.content.cloneNode(true));
       details.hidden = false;
       title.focus({ preventScroll: true });
-      animateDisc(true);
+      expandHole();
       details.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
 
       iconSpin?.cancel();
@@ -419,7 +481,8 @@ function initPriceDetails(section, reduceMotion) {
     if (!event.matches || !trigger) return;
 
     iconSpin?.cancel();
-    animateDisc(!closing, closing ? finishClosing : undefined);
+    if (closing) collapseHole();
+    else stopMotion();
   });
   return close;
 }
