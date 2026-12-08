@@ -49,6 +49,7 @@
 
   const fallback = stage.querySelector('.hero-mark-preview');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktopLayout = matchMedia('(min-width: 801px)');
   const fullTurn = Math.PI * 2;
   const focalLength = 3050;
   const startingYaw = -.42;
@@ -69,24 +70,26 @@
   let size = 0;
   let pixelRatio = 0;
   let progress;
+  let skyTurn = 0;
   let introProgress;
   let animationFrame = 0;
 
+  const accent = '223 105 41';
   const solids = [
     makeSolid(armOutline, {
       depth: 86, bevel: 7, spread: [-52, -124],
-      faceColors: ['#fffae6', '#ece9d4', '#b9c3aa'],
-      wall: [120, 133, 107], rim: [215, 221, 193],
+      faceColors: ['#fff', '#e6e6e6', '#adadad'],
+      wall: [124, 124, 124], rim: [221, 221, 221],
     }),
     makeSolid(armOutline.map(([x, y]) => [-x, -y]), {
       depth: 86, bevel: 7, spread: [52, 124],
-      faceColors: ['#dfebcf', '#b0c5a9', '#7b9b84'],
-      wall: [71, 108, 86], rim: [166, 192, 155],
+      faceColors: ['#d3d3d3', '#a7a7a7', '#777'],
+      wall: [74, 74, 74], rim: [174, 174, 174],
     }),
     makeSolid(starOutline, {
       depth: 31, bevel: 3, spread: [0, 0],
-      faceColors: ['#fff8c4', '#e9e9a1', '#b9c484'],
-      wall: [135, 139, 75], rim: [226, 232, 153],
+      faceColors: ['#fff5ee', '#ff995e', `rgb(${accent})`],
+      wall: [146, 63, 23], rim: [255, 160, 105],
     }),
   ];
 
@@ -323,11 +326,11 @@
     context.fillStyle = gradient;
     context.fill();
     if (glow > 0) {
-      context.fillStyle = 'rgba(255, 255, 214, ' + (.43 * glow) + ')';
+      context.fillStyle = `rgb(255 255 255 / ${.43 * glow})`;
       context.fill();
     }
     context.lineWidth = size * .0014;
-    context.strokeStyle = '#fff9df5c';
+    context.strokeStyle = '#ffffff5c';
     context.stroke();
   }
 
@@ -371,8 +374,8 @@
     }
 
     guideContext.lineWidth = 1;
-    orbit(radius, 0, 0, fullTurn, '#acc9aa59');
-    orbit(radius + 72, -.51, -.7, 3.65, '#acc9aa32');
+    orbit(radius, 0, 0, fullTurn, '#ffffff59');
+    orbit(radius + 72, -.51, -.7, 3.65, '#ffffff32');
 
     guideContext.beginPath();
     for (let i = 0; i < 12; i++) {
@@ -382,13 +385,13 @@
       guideContext.moveTo(from.x, from.y);
       guideContext.lineTo(to.x, to.y);
     }
-    guideContext.strokeStyle = '#c4dfae6b';
+    guideContext.strokeStyle = '#ffffff6b';
     guideContext.stroke();
 
     const marker = guidePoint(2.4 + time * fullTurn, radius);
     guideContext.beginPath();
     guideContext.arc(marker.x, marker.y, Math.max(2, size * .004), 0, fullTurn);
-    guideContext.fillStyle = '#e8edbf';
+    guideContext.fillStyle = `rgb(${accent})`;
     guideContext.fill();
   }
 
@@ -396,9 +399,9 @@
     const position = project(view(0, 0, 14));
     const radius = size * (.105 + .045 * strength);
     const glow = effectContext.createRadialGradient(position.x, position.y, 0, position.x, position.y, radius);
-    glow.addColorStop(0, 'rgba(248, 255, 186, ' + (.18 + .4 * strength) + ')');
-    glow.addColorStop(.4, 'rgba(206, 229, 129, ' + (.045 + .23 * strength) + ')');
-    glow.addColorStop(1, 'rgba(197, 220, 125, 0)');
+    glow.addColorStop(0, `rgb(${accent} / ${.18 + .4 * strength})`);
+    glow.addColorStop(.4, `rgb(${accent} / ${.045 + .23 * strength})`);
+    glow.addColorStop(1, 'transparent');
     effectContext.fillStyle = glow;
     effectContext.fillRect(position.x - radius, position.y - radius, 2 * radius, 2 * radius);
   }
@@ -440,7 +443,7 @@
     drawGlow(view, project, glow);
     effectContext.save();
     effectContext.translate(0, size * .015);
-    effectContext.fillStyle = '#071a1180';
+    effectContext.fillStyle = '#00000080';
     effectContext.filter = 'blur(' + (effects.width * .012) + 'px)';
     effectContext.beginPath();
     for (const { model } of bodies) {
@@ -489,6 +492,20 @@
     // Keep enough motion at each word's center for the orbit to read as one move.
     const slowed = time - (4 * Math.sin(phase) - .5 * Math.sin(2 * phase)) / (3 * frequency);
     return .27 * time + .73 * slowed;
+  }
+
+  function skyTurnAt(elapsed, wordTurn) {
+    const time = clampUnit((elapsed - orbitStart) / (playbackDuration - orbitStart));
+    const ramp = .14;
+    const fromEdge = Math.min(time, 1 - time);
+    // Ease into the turn and out of it, with a steady camera speed between the ramps.
+    const distance = fromEdge < ramp
+      ? (fromEdge - Math.sin(Math.PI * fromEdge / ramp) * ramp / Math.PI) / 2
+      : fromEdge - ramp / 2;
+    const turn = distance / (1 - ramp);
+    const steadyTurn = time <= .5 ? turn : 1 - turn;
+    // Keep the slowdowns at each word while easing the sky's speed changes.
+    return steadyTurn + .6 * (wordTurn - steadyTurn);
   }
 
   function revealWords(turn) {
@@ -550,6 +567,11 @@
       draw(progress, introProgress);
       if (!reduced && orbitChanged) revealWords(progress);
     }
+    const nextSkyTurn = reduced ? 0 : skyTurnAt(elapsed, next);
+    if (nextSkyTurn !== skyTurn) {
+      skyTurn = nextSkyTurn;
+      hero.dispatchEvent(new CustomEvent('hero-orbit', { detail: skyTurn }));
+    }
     if (!reduced && (elapsed < playbackDuration || pointerInMotion)) scheduleRender();
     const finished = !reduced && elapsed === playbackDuration;
     hero.classList.toggle('is-settled', finished);
@@ -569,7 +591,7 @@
   }
 
   function fitSettledArt() {
-    if (!stage.clientWidth) return;
+    if (!desktopLayout.matches || !stage.clientWidth) return;
 
     const style = getComputedStyle(art);
     const offset = parseFloat(style.getPropertyValue('--settled-art-offset')) / 100;
@@ -585,13 +607,8 @@
     stage.style.setProperty('--settled-logo-zoom', logoZoom.toFixed(3));
 
     const wordSpan = finalWord.offsetWidth * artScale;
-    const wordLeftRoom = leftRoom - 8;
-    const maxShift = Math.min(art.clientWidth * .025, Math.max(0, (rightRoom - wordLeftRoom) / 2));
-    const maxWordSpan = 2 * Math.min(wordLeftRoom + maxShift, rightRoom - maxShift);
-    const wordZoom = Math.max(1, Math.min(logoZoom, maxWordSpan / wordSpan));
-    const wordShift = Math.max(0, Math.min(maxShift, wordSpan * wordZoom / 2 - wordLeftRoom));
+    const wordZoom = Math.min(logoZoom, room / wordSpan);
     finalWord.style.setProperty('--settled-word-zoom', wordZoom.toFixed(3));
-    finalWord.style.setProperty('--settled-word-shift', (wordShift / artScale).toFixed(2) + 'px');
   }
 
   function resizeScene() {

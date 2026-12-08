@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="NODUM — веб-студия. Проектируем и собираем сайты для бизнеса.">
-  <meta name="theme-color" content="#203d32">
-  <title>NODUM — веб-студия</title>
+  <meta name="description" content="NODSTAR — веб-студия. Проектируем и собираем сайты для бизнеса.">
+  <meta name="theme-color" content="#000000">
+  <title>NODSTAR — веб-студия</title>
   <link rel="stylesheet" href="style.css">
   <script src="hero-motion.js" defer></script>
+  <script src="hero-stars.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
@@ -23,24 +24,33 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-screen">
+        <canvas class="hero-stars" aria-hidden="true"></canvas>
         <div class="hero-layout frame">
-          <h1 class="visually-hidden" id="hero-title">NODUM</h1>
+          <h1 class="visually-hidden" id="hero-title">NODSTAR</h1>
 
           <div class="hero-stage">
             <div class="hero-copy">
-              <h2>
-                <span class="hero-copy-brand">NODUM</span>
-                Сайты и Telegram‑боты для бизнеса
+              <span class="hero-copy-brand">NODSTAR</span>
+              <h2 class="hero-copy-title">
+                <span>Сайты и</span>
+                <span>Telegram‑боты</span>
+                <span class="hero-copy-accent">для бизнеса</span>
               </h2>
-              <p>Автоматизируем приём заявок, запись клиентов и ответы на частые вопросы.</p>
+              <p class="hero-copy-description">Автоматизируем приём заявок, запись клиентов и ответы на частые вопросы.</p>
             </div>
 
             <div class="hero-art">
-              <div class="hero-visual" role="img" aria-label="Фирменный знак NODUM, две части буквы N и звезда в центре">
+              <div class="hero-visual" role="img" aria-label="Фирменный знак NODSTAR, две части буквы N и звезда в центре">
                 <svg class="hero-mark-preview" viewBox="0 0 1115 1115" aria-hidden="true">
-                  <circle cx="557.5" cy="557.5" r="542" fill="none" stroke="#698779" />
-                  <image href="assets/nodum-arms.png" x="70" y="86.25" width="976" height="942" />
-                  <image href="assets/nodum-star.png" x="489" y="487.25" width="137" height="141" />
+                  <defs>
+                    <filter id="hero-mark-star-color">
+                      <feFlood class="hero-mark-star-fill" />
+                      <feComposite in2="SourceAlpha" operator="in" />
+                    </filter>
+                  </defs>
+                  <circle cx="557.5" cy="557.5" r="542" fill="none" />
+                  <image class="hero-mark-arms" href="assets/nodstar-arms.png" x="70" y="86.25" width="976" height="942" />
+                  <image href="assets/nodstar-star.png" x="489" y="487.25" width="137" height="141" filter="url(#hero-mark-star-color)" />
                 </svg>
                 <canvas class="hero-orbit-guide" aria-hidden="true" hidden></canvas>
                 <canvas class="hero-scene-effects" aria-hidden="true" hidden></canvas>
@@ -51,7 +61,7 @@
                 <li class="hero-word">разработка</li>
                 <li class="hero-word hero-word-long">автоматизация</li>
                 <li class="hero-word hero-word-short">дизайн</li>
-                <li class="hero-word hero-word-short">NODUM</li>
+                <li class="hero-word hero-word-short">NODSTAR</li>
               </ol>
             </div>
           </div>
@@ -65,10 +75,17 @@
 
     <section class="services" id="services" aria-label="Услуги" data-chapter="site">
       <div class="service-stars" aria-hidden="true">
+        <canvas class="service-star-trails"></canvas>
         <div class="service-star-set" data-stars="site">
           <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
         <div class="service-star-set" data-stars="bot">
+          <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
+        </div>
+        <div class="service-star-set" data-stars="portfolio">
+          <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
+        </div>
+        <div class="service-star-set" data-stars="multipage">
           <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
         <div class="service-star-set" data-stars="packages">
@@ -83,6 +100,12 @@
           <button type="button" role="tab" id="tab-site" aria-controls="chapter-site" aria-selected="true">
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Сайт"></span>Сайт</span>
           </button>
+          <button type="button" role="tab" id="tab-portfolio" aria-controls="chapter-portfolio" aria-selected="false" tabindex="-1">
+            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Сайт-портфолио"></span>Сайт-портфолио</span>
+          </button>
+          <button type="button" role="tab" id="tab-multipage" aria-controls="chapter-multipage" aria-selected="false" tabindex="-1">
+            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Многостраничный сайт"></span>Многостраничный сайт</span>
+          </button>
           <button type="button" role="tab" id="tab-packages" aria-controls="chapter-packages" aria-selected="false" tabindex="-1">
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Пакеты услуг"></span>Пакеты услуг</span>
           </button>
@@ -91,7 +114,7 @@
         <div class="service-chapters">
           <div class="service-chapter" id="chapter-bot" role="tabpanel" aria-labelledby="tab-bot" aria-hidden="true" tabindex="0" data-state="idle" inert>
             <div class="chapter-copy">
-              <h2>Тг бот</h2>
+              <h2><span>Тг</span> <span class="chapter-title-accent">бот</span></h2>
               <p class="chapter-question">Отвечаете на одни и те же вопросы?</p>
               <p>Бот в Telegram покажет услуги, ответит на частые вопросы и передаст вам заявку.</p>
             </div>
@@ -104,13 +127,25 @@
             </div>
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
-              <p class="chapter-price-amount"><span>от</span> 25&nbsp;000&nbsp;₽</p>
+              <div class="chapter-price-row">
+                <p class="chapter-price-amount"><span>от</span> 25&nbsp;000&nbsp;₽</p>
+                <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
+                  <span class="price-details-icon" aria-hidden="true"></span>
+                  <span>Что входит в цену?</span>
+                </button>
+              </div>
+              <template class="price-details-items">
+                <li>Готовим сценарий диалога и меню бота.</li>
+                <li>Добавляем каталог услуг и ответы на частые вопросы.</li>
+                <li>Настраиваем приём и передачу заявок.</li>
+                <li>Проверяем сценарии работы в Telegram.</li>
+              </template>
             </div>
           </div>
 
           <div class="service-chapter" id="chapter-site" role="tabpanel" aria-labelledby="tab-site" tabindex="0" data-state="active">
             <div class="chapter-copy">
-              <h2>Сайт</h2>
+              <h2><span class="chapter-title-accent">Сайт</span></h2>
               <p class="chapter-question">Клиентам приходится искать всё по разным ссылкам?</p>
               <p>Соберём услуги, примеры работ и контакты в одном месте, чтобы было проще выбрать и оставить заявку.</p>
             </div>
@@ -123,13 +158,87 @@
             </div>
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
-              <p class="chapter-price-amount"><span>от</span> 45&nbsp;000&nbsp;₽</p>
+              <div class="chapter-price-row">
+                <p class="chapter-price-amount"><span>от</span> 45&nbsp;000&nbsp;₽</p>
+                <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
+                  <span class="price-details-icon" aria-hidden="true"></span>
+                  <span>Что входит в цену?</span>
+                </button>
+              </div>
+              <template class="price-details-items">
+                <li>Продумываем структуру и дизайн сайта.</li>
+                <li>Вёрстаем под компьютер и телефон.</li>
+                <li>Размещаем услуги, примеры работ и контакты.</li>
+                <li>Настраиваем форму заявки и проверяем её перед запуском.</li>
+              </template>
+            </div>
+          </div>
+
+          <div class="service-chapter" id="chapter-portfolio" role="tabpanel" aria-labelledby="tab-portfolio" aria-hidden="true" tabindex="0" data-state="idle" inert>
+            <div class="chapter-copy">
+              <h2><span>Сайт-</span><span class="chapter-title-accent">портфолио</span></h2>
+              <p class="chapter-question">Хотите показать свои работы в одном месте?</p>
+              <p>Соберём проекты, расскажем о вашем подходе и добавим контакты, чтобы клиентам было проще с вами связаться.</p>
+            </div>
+            <div class="chapter-gallery-window">
+              <div class="chapter-gallery" aria-label="Разделы сайта-портфолио">
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Избранные проекты</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>О вас</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Контакты</figcaption></figure>
+              </div>
+            </div>
+            <div class="chapter-price">
+              <p class="chapter-price-label">Стоимость</p>
+              <div class="chapter-price-row">
+                <p class="chapter-price-amount">По запросу</p>
+                <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
+                  <span class="price-details-icon" aria-hidden="true"></span>
+                  <span>Что входит в цену?</span>
+                </button>
+              </div>
+              <template class="price-details-items">
+                <li>Продумываем структуру и оформление портфолио.</li>
+                <li>Выстраиваем галерею избранных проектов.</li>
+                <li>Добавляем блок о вас и способы связи.</li>
+                <li>Адаптируем страницы для телефона и компьютера.</li>
+              </template>
+            </div>
+          </div>
+
+          <div class="service-chapter" id="chapter-multipage" role="tabpanel" aria-labelledby="tab-multipage" aria-hidden="true" tabindex="0" data-state="idle" inert>
+            <div class="chapter-copy">
+              <h2><span class="chapter-title-lead">Многостраничный</span> <span class="chapter-title-accent">сайт</span></h2>
+              <p class="chapter-question">Нужно подробно рассказать о компании и услугах?</p>
+              <p>Разместим информацию на отдельных страницах, продумаем навигацию и добавим формы для заявок.</p>
+            </div>
+            <div class="chapter-gallery-window">
+              <div class="chapter-gallery" aria-label="Разделы многостраничного сайта">
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Услуги</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>О компании</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Контакты</figcaption></figure>
+              </div>
+            </div>
+            <div class="chapter-price">
+              <p class="chapter-price-label">Стоимость</p>
+              <div class="chapter-price-row">
+                <p class="chapter-price-amount">По запросу</p>
+                <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
+                  <span class="price-details-icon" aria-hidden="true"></span>
+                  <span>Что входит в цену?</span>
+                </button>
+              </div>
+              <template class="price-details-items">
+                <li>Составляем карту сайта и проектируем навигацию.</li>
+                <li>Оформляем основные страницы и разделы.</li>
+                <li>Адаптируем вёрстку и подключаем формы заявок.</li>
+                <li>Проверяем переходы между страницами и отправку форм.</li>
+              </template>
             </div>
           </div>
 
           <div class="service-chapter" id="chapter-packages" role="tabpanel" aria-labelledby="tab-packages" aria-hidden="true" tabindex="0" data-state="idle" inert>
             <div class="chapter-copy">
-              <h2>Пакеты услуг</h2>
+              <h2><span>Пакеты</span> <span class="chapter-title-accent">услуг</span></h2>
               <p class="chapter-question">Нужно запустить несколько вещей сразу?</p>
               <p>Можно собрать сайт и бота вместе. Подберём состав работ под вашу задачу.</p>
             </div>
@@ -142,39 +251,49 @@
             </div>
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
-              <p class="chapter-price-amount"><span>от</span> 65&nbsp;000&nbsp;₽</p>
+              <div class="chapter-price-row">
+                <p class="chapter-price-amount"><span>от</span> 65&nbsp;000&nbsp;₽</p>
+                <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
+                  <span class="price-details-icon" aria-hidden="true"></span>
+                  <span>Что входит в цену?</span>
+                </button>
+              </div>
+              <template class="price-details-items">
+                <li>Согласовываем состав пакета под вашу задачу.</li>
+                <li>Готовим сайт и сценарии бота в рамках выбранного пакета.</li>
+                <li>Настраиваем приём заявок на нужных площадках.</li>
+                <li>Проверяем работу перед запуском.</li>
+              </template>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <div class="frame">
-      <section class="brief section-grid" id="brief" aria-labelledby="brief-title">
-        <div class="section-intro">
-          <h2 id="brief-title">С чего начнём?</h2>
-          <p>Коротко опиши задачу. Бриф можно скачать и отправить команде.</p>
+    <section class="price-details" id="price-details" aria-labelledby="price-details-title" hidden>
+      <div class="price-details-layout frame">
+        <div class="price-details-content">
+          <p class="price-details-service"></p>
+          <h2 id="price-details-title" tabindex="-1">Что входит в цену?</h2>
+          <button class="price-details-close" type="button">Свернуть <span aria-hidden="true">↑</span></button>
         </div>
-        <form class="brief-form">
-          <label for="site-type">Тип сайта</label>
-          <select id="site-type" name="site_type">
-            <option>Пока не уверен</option>
-            <option>Лендинг</option>
-            <option>Сайт для бизнеса</option>
-            <option>Редизайн</option>
-          </select>
-          <label for="task">В двух словах о задаче</label>
-          <textarea id="task" name="task" rows="3" maxlength="1600" required placeholder="Например, нужен сайт для кофейни с меню и адресом."></textarea>
-          <button class="button button-dark" type="submit">Скачать бриф</button>
-          <p class="form-status" role="status"></p>
-          <noscript>Для скачивания текстового брифа включи JavaScript.</noscript>
-        </form>
-      </section>
-    </div>
+        <div class="price-details-orbit">
+          <div class="price-details-disc">
+            <div class="price-details-projections" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="price-details-rim" aria-hidden="true"></div>
+            <div class="price-details-face">
+              <div class="price-details-wheel" aria-hidden="true"><span></span></div>
+              <ul class="price-details-list" role="list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer frame">
-    <a class="wordmark" href="#top" aria-label="NODUM, на главную">NODUM</a>
+    <a class="wordmark" href="#top" aria-label="NODSTAR, на главную">NODSTAR</a>
     <a href="#top">Наверх</a>
   </footer>
 </body>

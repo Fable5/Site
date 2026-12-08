@@ -1,38 +1,150 @@
 'use strict';
 
-const form = document.querySelector('.brief-form');
-const task = form.elements.task;
-const status = form.querySelector('.form-status');
+function initSiteHeader() {
+  const header = document.querySelector('.site-top');
+  if (!header) return;
 
-task.addEventListener('input', () => {
-  task.setCustomValidity('');
-  status.textContent = '';
-});
+  const threshold = 8;
+  let previousY = Math.max(0, window.scrollY);
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
+  window.addEventListener('scroll', () => {
+    const scrollY = Math.max(0, window.scrollY);
+    const distance = scrollY - previousY;
+    if (scrollY > threshold && Math.abs(distance) < threshold) return;
 
-  const description = task.value.trim();
-  if (!description) {
-    task.setCustomValidity('Добавь пару слов о задаче.');
-    task.reportValidity();
-    return;
+    header.classList.toggle('is-scroll-hidden', scrollY > threshold && distance > 0);
+    previousY = scrollY;
+  }, { passive: true });
+}
+
+function initServiceStarAttraction(section, reduceMotion) {
+  const canvas = section.querySelector('.service-star-trails');
+  const context = canvas?.getContext('2d');
+  const trailLifetime = 1000;
+  const stars = [...section.querySelectorAll('.service-star')].map(element => ({
+    element, chapter: element.parentElement.dataset.stars, trail: [],
+    left: 0, top: 0, x: 0, y: 0, targetX: 0, targetY: 0,
+  }));
+  let width = 0;
+  let height = 0;
+  let cursor = null;
+  let frame = 0;
+  let lastUpdate = 0;
+
+  function paintTrail(star, now, inMotion) {
+    const { trail } = star;
+    while (trail.length && now - trail[0].time >= trailLifetime) trail.shift();
+
+    const lastPoint = trail.at(-1);
+    if (inMotion && (!lastPoint ||
+      (now - lastPoint.time >= 36 && Math.hypot(star.x - lastPoint.x, star.y - lastPoint.y) >= .85))) {
+      trail.push({ x: star.x, y: star.y, time: now });
+    }
+
+    for (let index = 1; index < trail.length; index++) {
+      const start = trail[index - 1];
+      const end = trail[index];
+      const strength = (1 - (now - end.time) / trailLifetime) ** 1.6;
+      context.beginPath();
+      context.moveTo(star.left + start.x, star.top + start.y);
+      context.lineTo(star.left + end.x, star.top + end.y);
+      context.globalAlpha = .18 * strength;
+      context.lineWidth = 3 + 4 * strength;
+      context.stroke();
+      context.globalAlpha = .68 * strength;
+      context.lineWidth = .8 + 1.4 * strength;
+      context.stroke();
+    }
+    return trail.length > 0;
   }
 
-  const category = form.elements.site_type.value;
-  const text = 'Бриф для NODUM\n\nТип сайта: ' + category + '\n\nЗадача:\n' + description + '\n';
-  const file = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'nodum-brief.txt';
-  document.body.append(link);
-  link.click();
-  link.remove();
+  function moveStars(now) {
+    frame = 0;
+    const elapsed = Math.max(0, Math.min(now - lastUpdate, 64));
+    const easing = 1 - Math.exp(-elapsed / 1350);
+    lastUpdate = now;
+    const reduced = reduceMotion.matches;
+    const activeChapter = section.dataset.chapter;
+    context?.clearRect(0, 0, width, height);
+    let moving = false;
 
-  status.textContent = 'Бриф готов. Проверь папку загрузок.';
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+    for (const star of stars) {
+      const dx = star.targetX - star.x;
+      const dy = star.targetY - star.y;
+      const inMotion = !reduced && Math.hypot(dx, dy) > .15;
+      if (dx || dy) {
+        star.x = inMotion ? star.x + dx * easing : star.targetX;
+        star.y = inMotion ? star.y + dy * easing : star.targetY;
+        star.element.style.translate = `${star.x.toFixed(2)}px ${star.y.toFixed(2)}px`;
+      }
+      moving ||= inMotion;
+      if (context && !reduced && star.chapter === activeChapter) {
+        moving = paintTrail(star, now, inMotion) || moving;
+      } else {
+        star.trail.length = 0;
+      }
+    }
+    if (moving) frame = requestAnimationFrame(moveStars);
+  }
+
+  function updateTargets() {
+    const bounds = cursor && section.getBoundingClientRect();
+    const x = bounds ? cursor.x - bounds.left : 0;
+    const y = bounds ? cursor.y - bounds.top : 0;
+    const inside = bounds && x >= 0 && x <= bounds.width && y >= 0 && y <= bounds.height;
+
+    for (const star of stars) {
+      const dx = inside ? x - star.left : 0;
+      const dy = inside ? y - star.top : 0;
+      const pull = Math.min(.18, 64 / Math.max(1, Math.hypot(dx, dy)));
+      star.targetX = dx * pull;
+      star.targetY = dy * pull;
+    }
+    if (!frame) {
+      lastUpdate = performance.now();
+      frame = requestAnimationFrame(moveStars);
+    }
+  }
+
+  function trackCursor(event) {
+    if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
+    cursor = { x: event.clientX, y: event.clientY };
+    updateTargets();
+  }
+
+  function stopTracking() {
+    cursor = null;
+    updateTargets();
+  }
+
+  function resize() {
+    width = section.clientWidth;
+    height = section.clientHeight;
+    if (context) {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.strokeStyle = getComputedStyle(section).getPropertyValue('--accent').trim();
+      context.lineCap = 'round';
+    }
+    for (const star of stars) {
+      star.left = star.element.offsetLeft;
+      star.top = star.element.offsetTop;
+      star.trail.length = 0;
+    }
+    if (cursor) updateTargets();
+  }
+
+  section.addEventListener('pointerenter', trackCursor);
+  section.addEventListener('pointermove', trackCursor, { passive: true });
+  section.addEventListener('pointerleave', stopTracking);
+  window.addEventListener('blur', stopTracking);
+  window.addEventListener('scroll', () => { if (cursor) updateTargets(); }, { passive: true });
+  new ResizeObserver(resize).observe(section);
+  reduceMotion.addEventListener('change', stopTracking);
+  resize();
+}
 
 function initServiceChapters() {
   const section = document.querySelector('#services');
@@ -42,10 +154,20 @@ function initServiceChapters() {
   const galleries = panels.map((panel) => panel.querySelector('.chapter-gallery'));
   const details = panels.map((panel) => [...panel.querySelectorAll('.chapter-copy, .chapter-price')]);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const closePriceDetails = initPriceDetails(section, reduceMotion);
   const galleryTiming = { duration: 920, easing: 'cubic-bezier(.47, .12, .38, 1)', fill: 'both' };
   let active = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
   let requested = active;
   let transition;
+  list.style.setProperty('--tab-count', tabs.length);
+
+  function positionTabIndicator() {
+    const tab = tabs[active];
+    list.style.setProperty('--tab-width', `${tab.offsetWidth}px`);
+    list.style.setProperty('--tab-height', `${tab.offsetHeight}px`);
+    list.style.setProperty('--tab-x', `${tab.offsetLeft}px`);
+    list.style.setProperty('--tab-y', `${tab.offsetTop}px`);
+  }
 
   function flightFrames(gallery, { leaving, upper }) {
     const sectionBounds = section.getBoundingClientRect();
@@ -78,9 +200,20 @@ function initServiceChapters() {
     if (!transition && requested !== active) show(requested);
   }
 
+  function finishTransition() {
+    if (!transition) return;
+
+    const { leaving, animations } = transition;
+    transition = null;
+    leaving.dataset.state = 'idle';
+    animations.forEach((animation) => animation.cancel());
+    if (requested !== active) show(requested);
+  }
+
   function show(next) {
+    closePriceDetails();
     const previous = active;
-    const motion = !reduceMotion.matches;
+    const motion = !reduceMotion.matches && typeof galleries[next].animate === 'function';
     active = next;
     section.dataset.chapter = tabs[next].id.slice(4);
     tabs.forEach((tab, index) => {
@@ -91,10 +224,15 @@ function initServiceChapters() {
       panels[index].setAttribute('aria-hidden', String(!selected));
       panels[index].dataset.state = selected ? 'active' : motion && index === previous ? 'leaving' : 'idle';
     });
+    positionTabIndicator();
 
     if (!motion) return;
 
-    const forward = next === (previous + 1) % tabs.length;
+    // Follow the tab order, with the first and last tabs adjacent in the loop.
+    const last = tabs.length - 1;
+    const wrapsForward = previous === last && next === 0;
+    const wrapsBackward = previous === 0 && next === last;
+    const forward = wrapsForward || (next > previous && !wrapsBackward);
     const exitFrames = flightFrames(galleries[previous], { leaving: true, upper: !forward });
     const enterFrames = flightFrames(galleries[next], { leaving: false, upper: forward });
     const fadeOut = { duration: 230, easing: 'ease-in', fill: 'both' };
@@ -105,13 +243,11 @@ function initServiceChapters() {
       ...details[previous].map((element) => element.animate({ opacity: [1, 0] }, fadeOut)),
       ...details[next].map((element) => element.animate({ opacity: [0, 1] }, fadeIn)),
     ];
-    transition = animations;
+    const current = { leaving: panels[previous], animations };
+    transition = current;
 
     Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      panels[previous].dataset.state = 'idle';
-      animations.forEach((animation) => animation.cancel());
-      transition = null;
-      if (requested !== active) show(requested);
+      if (transition === current) finishTransition();
     });
   }
 
@@ -130,14 +266,163 @@ function initServiceChapters() {
   });
 
   reduceMotion.addEventListener('change', (event) => {
-    if (event.matches) transition?.forEach((animation) => animation.finish());
+    if (event.matches) finishTransition();
   });
+  window.addEventListener('resize', finishTransition);
 
-  window.addEventListener('resize', () => {
-    transition?.forEach((animation) => animation.finish());
-  });
-
+  initServiceStarAttraction(section, reduceMotion);
   list.hidden = false;
+  positionTabIndicator();
+  new ResizeObserver(positionTabIndicator).observe(list);
 }
 
+function initPriceDetails(section, reduceMotion) {
+  const details = document.querySelector('#price-details');
+  const title = details.querySelector('#price-details-title');
+  const disc = details.querySelector('.price-details-disc');
+  const rim = details.querySelector('.price-details-rim');
+  const service = details.querySelector('.price-details-service');
+  const list = details.querySelector('.price-details-list');
+  const page = document.documentElement;
+  let trigger;
+  let iconSpin;
+  let frame = 0;
+  let spread = 0;
+  let rotation = 0;
+  let closing = false;
+
+  const layers = 12;
+  for (let index = 0; index < layers; index++) {
+    const layer = document.createElement('span');
+    layer.style.setProperty('--disc-layer', index / layers - .5);
+    rim.append(layer);
+  }
+
+  function paintDisc() {
+    const scale = .22 + .78 * spread;
+    const pitch = 38 - 22 * spread;
+    const yaw = -33 + 13 * spread;
+    disc.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg) rotateZ(${rotation}deg) scale(${scale})`;
+    disc.style.setProperty('--projection-visibility', Math.max(0, (spread - .35) / .65));
+    list.style.opacity = Math.min(1, Math.max(0, (spread - .4) / .5));
+  }
+
+  function stopMotion() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    page.classList.remove('price-details-returning');
+  }
+
+  function animateDisc(opening, finish) {
+    stopMotion();
+    const endSpread = opening ? 1 : 0;
+
+    if (reduceMotion.matches) {
+      spread = endSpread;
+      rotation = 0;
+      paintDisc();
+      if (!opening) section.scrollIntoView({ block: 'start', behavior: 'instant' });
+      finish?.();
+      return;
+    }
+
+    const startSpread = spread;
+    const startRotation = rotation;
+    const endRotation = (Math.floor(rotation / 360) + 1) * 360;
+    const startScroll = window.scrollY;
+    const scrollDistance = section.getBoundingClientRect().top;
+    const startTime = performance.now();
+    const duration = opening ? 1080 : 970;
+    if (!opening) page.classList.add('price-details-returning');
+
+    function tick(now) {
+      const time = Math.min(1, Math.max(0, (now - startTime) / duration));
+      const eased = (1 - Math.cos(Math.PI * time)) / 2;
+      spread = startSpread + (endSpread - startSpread) * eased;
+      rotation = startRotation + (endRotation - startRotation) * eased;
+      paintDisc();
+      if (!opening) window.scrollTo({ top: startScroll + scrollDistance * eased, behavior: 'instant' });
+
+      if (time < 1) frame = requestAnimationFrame(tick);
+      else {
+        frame = 0;
+        finish?.();
+      }
+    }
+    paintDisc();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function hide() {
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger = null;
+    closing = false;
+    details.hidden = true;
+    stopMotion();
+    iconSpin?.cancel();
+    spread = rotation = 0;
+  }
+
+  function finishClosing() {
+    const button = trigger;
+    hide();
+    button.focus({ preventScroll: true });
+  }
+
+  function close(restoreFocus = false) {
+    if (!trigger) return;
+    if (!restoreFocus) {
+      hide();
+      return;
+    }
+    if (closing) return;
+
+    closing = true;
+    animateDisc(false, finishClosing);
+  }
+
+  for (const button of section.querySelectorAll('.price-details-trigger')) {
+    const chapter = button.closest('.service-chapter');
+    const items = chapter.querySelector('.price-details-items');
+    const icon = button.querySelector('.price-details-icon');
+
+    button.addEventListener('click', () => {
+      if (trigger === button && !closing) {
+        close(true);
+        return;
+      }
+
+      if (trigger !== button) close();
+      closing = false;
+      trigger = button;
+      trigger.setAttribute('aria-expanded', 'true');
+      service.textContent = chapter.querySelector('h2').textContent.trim();
+      list.replaceChildren(items.content.cloneNode(true));
+      details.hidden = false;
+      title.focus({ preventScroll: true });
+      animateDisc(true);
+      details.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+
+      iconSpin?.cancel();
+      if (!reduceMotion.matches && typeof icon.animate === 'function') {
+        iconSpin = icon.animate({ transform: ['rotate(0deg)', 'rotate(360deg)'] },
+          { duration: 850, easing: 'ease-in-out' });
+      }
+    });
+  }
+
+  details.querySelector('.price-details-close').addEventListener('click', () => close(true));
+  details.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close(true);
+  });
+  reduceMotion.addEventListener('change', (event) => {
+    if (!event.matches || !trigger) return;
+
+    iconSpin?.cancel();
+    animateDisc(!closing, closing ? finishClosing : undefined);
+  });
+  return close;
+}
+
+initSiteHeader();
 initServiceChapters();
