@@ -1,6 +1,6 @@
 function initPriceBlackHole(hole, reduceMotion, formationDuration) {
   const canvas = hole.querySelector('.price-black-hole-canvas');
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: false });
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
   if (!gl) return null;
 
   const vertexSource = `
@@ -96,7 +96,8 @@ function initPriceBlackHole(hole, reduceMotion, formationDuration) {
       float glow = (rim + corona) * (1.0 - horizon) * (1.0 - light.a);
       light += vec4(vec3(1.0, 0.26, 0.04) * glow, glow);
       light.a += horizon * (1.0 - light.a) * 0.97 * smoothstep(0.0, 0.11, formation);
-      gl_FragColor = vec4(light.rgb / max(0.001, light.a), light.a);
+      // The accumulated RGB already includes opacity, as the canvas compositor expects.
+      gl_FragColor = light;
     }
   `;
 
