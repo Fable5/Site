@@ -8,8 +8,10 @@
   <title>НОДСТАР — веб-студия</title>
   <link rel="stylesheet" href="style.css">
   <script src="hero-motion.js" defer></script>
+  <script src="star-mesh.js" defer></script>
   <script src="hero-stars.js" defer></script>
   <script src="price-black-hole.js" defer></script>
+  <script src="work-constellation.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
@@ -18,6 +20,7 @@
     <header class="site-header frame">
       <nav class="site-nav" aria-label="Навигация по сайту">
         <a href="#services">Услуги</a>
+        <a href="#how-we-work">Как мы работаем</a>
       </nav>
     </header>
   </div>
@@ -283,6 +286,42 @@
             <canvas class="price-black-hole-canvas"></canvas>
           </div>
           <ul class="price-details-list" role="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="work-process" id="how-we-work" aria-labelledby="work-process-title">
+      <div class="work-process-background" aria-hidden="true">
+        <div class="work-process-glow"></div>
+      </div>
+      <canvas class="work-constellation-sky" aria-hidden="true" hidden></canvas>
+      <div class="frame">
+        <h2 id="work-process-title">Как мы работаем</h2>
+
+        <div class="work-constellation">
+          <ol class="work-process-steps" role="list">
+            <li class="work-process-step">
+              <span class="work-process-star" aria-hidden="true"></span>
+              <div class="work-process-copy">
+                <h3>Обсуждаем задачу</h3>
+                <p>Уточняем, для кого нужен сайт или бот, какие функции нужны и какого результата вы ждёте.</p>
+              </div>
+            </li>
+            <li class="work-process-step">
+              <span class="work-process-star" aria-hidden="true"></span>
+              <div class="work-process-copy">
+                <h3>Согласуем объём, цену и сроки</h3>
+                <p>Фиксируем, что входит в работу, сколько она стоит и когда проект будет готов.</p>
+              </div>
+            </li>
+            <li class="work-process-step">
+              <span class="work-process-star" aria-hidden="true"></span>
+              <div class="work-process-copy">
+                <h3>Запускаем и передаём доступы</h3>
+                <p>Перед запуском проверяем, что сайт или бот работает по согласованному сценарию.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
