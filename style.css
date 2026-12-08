@@ -94,7 +94,9 @@ img { display: block; max-width: 100%; }
   top: 0;
   z-index: 4;
   color: var(--paper);
-  background: var(--ink);
+  background-color: rgb(0 0 0 / 56%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   box-shadow: inset 0 -1px rgb(255 255 255 / 20%);
   transition: transform 650ms cubic-bezier(.28, .12, .24, 1), translate 260ms ease;
 }
@@ -893,108 +895,26 @@ html.price-details-returning { scroll-snap-type: none; }
   position: relative;
   container-type: inline-size;
   justify-self: center;
-  width: min(100%, 34rem);
+  width: min(100%, 38rem);
   aspect-ratio: 1;
-  perspective: clamp(620px, 105vw, 1050px);
 }
 
-.price-details-disc, .price-details-projections, .price-details-rim, .price-details-face {
+.price-black-hole {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-}
-
-.price-details-disc {
-  --disc-depth: clamp(24px, 8.2cqi, 42px);
-  transform: rotateX(16deg) rotateY(-20deg);
-}
-
-.price-details-projections {
-  --projection-z-step: clamp(30px, 10cqi, 58px);
-  --projection-x-step: clamp(3px, 2.15cqi, 12px);
-  --projection-y-step: clamp(1px, .9cqi, 5px);
   pointer-events: none;
 }
 
-.price-details-projections span {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--accent) 84%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 17%, transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 11%, transparent);
-  opacity: calc(var(--projection-opacity) * var(--projection-visibility, 1));
-  transform: translate3d(
-    calc(var(--projection-x-step) * var(--projection-index)),
-    calc(var(--projection-y-step) * var(--projection-index)),
-    calc(var(--projection-z-step) * var(--projection-index) * -1)
-  );
+.price-black-hole-fallback,
+.price-black-hole-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.price-details-projections span:nth-child(1) { --projection-index: 1; --projection-opacity: .72; }
-.price-details-projections span:nth-child(2) { --projection-index: 2; --projection-opacity: .49; }
-.price-details-projections span:nth-child(3) { --projection-index: 3; --projection-opacity: .30; }
-.price-details-projections span:nth-child(4) { --projection-index: 4; --projection-opacity: .16; }
-
-.price-details-rim span {
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgb(255 167 98 / 10%);
-  border-radius: 50%;
-  background: linear-gradient(124deg, #60301e 14%, #ae5328 46%, #873e20 66%, #4a251a 92%);
-  transform: translateZ(calc(var(--disc-depth) * var(--disc-layer)));
-}
-
-.price-details-rim span:nth-child(even) { border-color: rgb(255 188 124 / 22%); }
-
-.price-details-face {
-  transform: translateZ(calc(var(--disc-depth) / 2));
-}
-
-.price-details-wheel {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #fa965c, var(--accent) 68%, #b64c22);
-  box-shadow: inset 0 0 0 2px rgb(255 232 205 / 21%), 0 0 32px color-mix(in srgb, var(--accent) 19%, transparent);
-  pointer-events: none;
-}
-
-.price-details-wheel::before, .price-details-wheel::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-}
-
-.price-details-wheel::before {
-  inset: 3.8%;
-  background: repeating-conic-gradient(from 8deg, rgb(0 0 0 / 48%) 0deg 1deg, transparent 1deg 15deg);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
-}
-
-.price-details-wheel::after {
-  inset: 7%;
-  border: 1px solid rgb(0 0 0 / 26%);
-}
-
-.price-details-wheel span {
-  display: grid;
-  place-items: center;
-  width: 25%;
-  aspect-ratio: 1;
-  border: 1px solid rgb(255 255 255 / 15%);
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-.price-details-wheel span::before {
-  content: "";
-  width: 43%;
-  aspect-ratio: 1;
-  background: var(--accent);
-  mask: url("assets/nodstar-star.png") center / contain no-repeat;
+.price-black-hole:not([data-rendered]) .price-black-hole-canvas,
+.price-black-hole[data-rendered] .price-black-hole-fallback {
+  display: none;
 }
 
 .price-details-list {
@@ -1006,15 +926,18 @@ html.price-details-returning { scroll-snap-type: none; }
 }
 
 .price-details-list li {
+  --item-center: translate(-50%, -50%);
+  --item-origin: translate(calc((50 - var(--item-x)) * 1cqi), calc((50 - var(--item-y)) * 1cqi));
   position: absolute;
-  left: var(--item-x);
-  top: var(--item-y);
+  left: calc(var(--item-x) * 1%);
+  top: calc(var(--item-y) * 1%);
   width: var(--item-width);
-  transform: translate(-50%, -50%);
-  color: var(--ink);
-  font-size: clamp(.72rem, 3.25cqi, 1.13rem);
-  font-weight: 750;
-  line-height: 1.18;
+  transform: var(--item-center);
+  color: var(--paper);
+  font-size: clamp(.74rem, 3cqi, 1.08rem);
+  font-weight: 650;
+  line-height: 1.22;
+  text-shadow: 0 1px 5px #090503, 0 0 13px #090503;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -1025,15 +948,16 @@ html.price-details-returning { scroll-snap-type: none; }
   display: block;
   width: 5px;
   aspect-ratio: 1;
-  margin: 0 auto .38em;
+  margin: 0 auto .45em;
   border-radius: 50%;
-  background: rgb(0 0 0 / 52%);
+  background: #ffac64;
+  box-shadow: 0 0 8px #f86c24;
 }
 
-.price-details-list li:nth-child(1) { --item-x: 50%; --item-y: 19%; --item-width: 48%; }
-.price-details-list li:nth-child(2) { --item-x: 78.5%; --item-y: 50%; --item-width: 27%; }
-.price-details-list li:nth-child(3) { --item-x: 50%; --item-y: 81%; --item-width: 48%; }
-.price-details-list li:nth-child(4) { --item-x: 21.5%; --item-y: 50%; --item-width: 27%; }
+.price-details-list li:nth-child(1) { --item-x: 50; --item-y: 10; --item-width: 56%; }
+.price-details-list li:nth-child(2) { --item-x: 85; --item-y: 32; --item-width: 29%; }
+.price-details-list li:nth-child(3) { --item-x: 50; --item-y: 90; --item-width: 56%; }
+.price-details-list li:nth-child(4) { --item-x: 15; --item-y: 68; --item-width: 29%; }
 
 .price-details-close {
   display: inline-flex;
@@ -1126,7 +1050,6 @@ html.price-details-returning { scroll-snap-type: none; }
 @media (max-width: 680px) {
   .price-details-layout { grid-template-columns: minmax(0, 1fr); }
   .price-details-close { margin-top: 8px; }
-  .price-details-projections { --projection-x-step: 2px; --projection-y-step: 1px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

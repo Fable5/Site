@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="NODSTAR — веб-студия. Проектируем и собираем сайты для бизнеса.">
+  <meta name="description" content="НОДСТАР — веб-студия. Проектируем и собираем сайты для бизнеса.">
   <meta name="theme-color" content="#000000">
-  <title>NODSTAR — веб-студия</title>
+  <title>НОДСТАР — веб-студия</title>
   <link rel="stylesheet" href="style.css">
   <script src="hero-motion.js" defer></script>
   <script src="hero-stars.js" defer></script>
+  <script src="price-black-hole.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
@@ -26,11 +27,11 @@
       <div class="hero-screen">
         <canvas class="hero-stars" aria-hidden="true"></canvas>
         <div class="hero-layout frame">
-          <h1 class="visually-hidden" id="hero-title">NODSTAR</h1>
+          <h1 class="visually-hidden" id="hero-title">НОДСТАР</h1>
 
           <div class="hero-stage">
             <div class="hero-copy">
-              <span class="hero-copy-brand">NODSTAR</span>
+              <span class="hero-copy-brand">НОДСТАР</span>
               <h2 class="hero-copy-title">
                 <span>Сайты и</span>
                 <span>Telegram‑боты</span>
@@ -40,7 +41,7 @@
             </div>
 
             <div class="hero-art">
-              <div class="hero-visual" role="img" aria-label="Фирменный знак NODSTAR, две части буквы N и звезда в центре">
+              <div class="hero-visual" role="img" aria-label="Фирменный знак НОДСТАР, две части буквы N и звезда в центре">
                 <svg class="hero-mark-preview" viewBox="0 0 1115 1115" aria-hidden="true">
                   <defs>
                     <filter id="hero-mark-star-color">
@@ -61,7 +62,7 @@
                 <li class="hero-word">разработка</li>
                 <li class="hero-word hero-word-long">автоматизация</li>
                 <li class="hero-word hero-word-short">дизайн</li>
-                <li class="hero-word hero-word-short">NODSTAR</li>
+                <li class="hero-word hero-word-short">НОДСТАР</li>
               </ol>
             </div>
           </div>
@@ -277,23 +278,18 @@
           <button class="price-details-close" type="button">Свернуть <span aria-hidden="true">↑</span></button>
         </div>
         <div class="price-details-orbit">
-          <div class="price-details-disc">
-            <div class="price-details-projections" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-            <div class="price-details-rim" aria-hidden="true"></div>
-            <div class="price-details-face">
-              <div class="price-details-wheel" aria-hidden="true"><span></span></div>
-              <ul class="price-details-list" role="list"></ul>
-            </div>
+          <div class="price-black-hole" aria-hidden="true">
+            <img class="price-black-hole-fallback" src="assets/price-black-hole.svg" alt="" width="600" height="600">
+            <canvas class="price-black-hole-canvas"></canvas>
           </div>
+          <ul class="price-details-list" role="list"></ul>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer frame">
-    <a class="wordmark" href="#top" aria-label="NODSTAR, на главную">NODSTAR</a>
+    <a class="wordmark" href="#top" aria-label="НОДСТАР, на главную">НОДСТАР</a>
     <a href="#top">Наверх</a>
   </footer>
 </body>
