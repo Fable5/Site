@@ -291,6 +291,7 @@ function initPriceDetails(section, reduceMotion) {
   const details = document.querySelector('#price-details');
   const title = details.querySelector('#price-details-title');
   const hole = details.querySelector('.price-black-hole');
+  const video = hole.querySelector('.price-black-hole-video');
   const service = details.querySelector('.price-details-service');
   const list = details.querySelector('.price-details-list');
   const flightLayer = document.querySelector('.price-item-flights');
@@ -301,37 +302,93 @@ function initPriceDetails(section, reduceMotion) {
   const orbit = hole.parentElement;
   const formationDuration = 740;
   const itemFlightDuration = 1600;
+  const loopStart = 1.5;
+  const canPlayVideo = Boolean(video.canPlayType('video/mp4; codecs="avc1.64002a"') ||
+    video.canPlayType('video/webm; codecs="vp9"'));
+  const preloadObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    preloadVideo();
+    preloadObserver.disconnect();
+  }, { rootMargin: '320px 0px' });
   const revealObserver = new IntersectionObserver(([entry]) => {
-    if (entry.intersectionRatio >= .2 && details.hasAttribute('data-awaiting-reveal')) playReveal();
-  }, { threshold: .2, rootMargin: '0px 0px -44px' });
+    orbitVisible = entry.isIntersecting;
+    if (details.hasAttribute('data-awaiting-reveal')) {
+      if (entry.intersectionRatio >= .2 && !cancelVideoStart) playReveal();
+    } else if (hole.hasAttribute('data-video')) {
+      if (orbitVisible) resumeVideo();
+      else video.pause();
+    }
+  }, { threshold: [0, .2], rootMargin: '0px 0px -44px' });
   let trigger;
-  let holeScene;
-  let iconSpin;
   let animations = [];
+  let cancelVideoStart;
   let cancelFlights;
+  let vortexDelay;
+  let orbitVisible = false;
   let frame = 0;
   let closing = false;
 
   function stopMotion() {
     revealObserver.unobserve(orbit);
     delete details.dataset.awaitingReveal;
+    cancelVideoStart?.();
+    cancelVideoStart = null;
     for (const animation of animations) animation.cancel();
     animations = [];
     cancelFlights?.();
     cancelFlights = null;
+    clearTimeout(vortexDelay);
     cancelAnimationFrame(frame);
     frame = 0;
     page.classList.remove('price-details-returning');
   }
 
-  function playReveal() {
-    revealObserver.unobserve(orbit);
+  function showStill() {
+    video.pause();
+    delete hole.dataset.video;
+    delete hole.dataset.matte;
+  }
+
+  function resumeVideo() {
+    if (video.ended) video.currentTime = loopStart;
+    video.play().catch(() => {
+      if (orbitVisible && !closing) showStill();
+    });
+  }
+
+  function preloadVideo() {
+    if (canPlayVideo && !reduceMotion.matches) video.preload = 'auto';
+  }
+
+  function videoHasTransparency() {
+    // The top-left pixel is transparent throughout the clip.
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 1;
+    const context = probe.getContext('2d');
+    if (!context) return false;
+    try {
+      context.drawImage(video, 0, 0, 1, 1, 0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[3] < 16;
+    } catch (error) {
+      // Local file previews can play the video even when pixel reads are blocked.
+      return error.name === 'SecurityError' && location.protocol === 'file:';
+    }
+  }
+
+  function startReveal(hasVideo) {
     delete details.dataset.awaitingReveal;
-    vortex?.start();
-    const rendered = holeScene?.start();
+    if (hasVideo) {
+      hole.dataset.video = '';
+      hole.toggleAttribute('data-matte', video.currentSrc.endsWith('.mp4'));
+      if (!orbitVisible) video.pause();
+      vortexDelay = setTimeout(() => vortex?.start(), formationDuration);
+    } else {
+      showStill();
+      vortex?.start();
+    }
     if (reduceMotion.matches) return;
 
-    if (!rendered) {
+    if (!hasVideo) {
       animations.push(hole.querySelector('.price-black-hole-fallback').animate([
         { opacity: 0, transform: 'scale(.25)', filter: 'brightness(.9)' },
         { opacity: .82, transform: 'scale(.72)', filter: 'brightness(1.15)', offset: .43 },
@@ -342,13 +399,40 @@ function initPriceDetails(section, reduceMotion) {
     cancelFlights = animatePriceItems(list, flightLayer, hole, itemFlightDuration);
   }
 
-  function expandHole() {
-    stopMotion();
-    if (holeScene === undefined) holeScene = initPriceBlackHole(hole, reduceMotion, formationDuration);
-    if (reduceMotion.matches) {
-      playReveal();
+  function playReveal() {
+    if (reduceMotion.matches || !canPlayVideo) {
+      startReveal(false);
       return;
     }
+
+    if (video.currentTime > 0) video.currentTime = 0;
+    let waiting = true;
+    const finish = played => {
+      if (!waiting) return;
+      waiting = false;
+      clearTimeout(timer);
+      cancelVideoStart = null;
+      startReveal(played);
+    };
+    const timer = setTimeout(() => finish(false), 900);
+    cancelVideoStart = () => {
+      waiting = false;
+      clearTimeout(timer);
+      video.pause();
+    };
+    video.play().then(() => {
+      if (waiting) finish(video.currentSrc.endsWith('.mp4') || videoHasTransparency());
+    }, () => finish(false));
+  }
+
+  function expandHole() {
+    stopMotion();
+    showStill();
+    if (reduceMotion.matches) {
+      startReveal(false);
+      return;
+    }
+    preloadVideo();
     details.dataset.awaitingReveal = '';
     revealObserver.observe(orbit);
   }
@@ -401,10 +485,9 @@ function initPriceDetails(section, reduceMotion) {
     trigger = null;
     closing = false;
     details.hidden = true;
-    holeScene?.stop();
+    showStill();
     vortex?.stop();
     stopMotion();
-    iconSpin?.cancel();
   }
 
   function finishClosing() {
@@ -428,7 +511,6 @@ function initPriceDetails(section, reduceMotion) {
   for (const button of section.querySelectorAll('.price-details-trigger')) {
     const chapter = button.closest('.service-chapter');
     const items = chapter.querySelector('.price-details-items');
-    const icon = button.querySelector('.price-details-icon');
 
     button.addEventListener('click', () => {
       if (trigger === button && !closing) {
@@ -447,26 +529,27 @@ function initPriceDetails(section, reduceMotion) {
       title.focus({ preventScroll: true });
       expandHole();
       details.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
-
-      iconSpin?.cancel();
-      if (!reduceMotion.matches && typeof icon.animate === 'function') {
-        iconSpin = icon.animate({ transform: ['rotate(0deg)', 'rotate(360deg)'] },
-          { duration: 850, easing: 'ease-in-out' });
-      }
     });
   }
 
   details.querySelector('.price-details-close').addEventListener('click', () => close(true));
+  preloadObserver.observe(section);
   details.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') close(true);
   });
+  video.addEventListener('ended', () => {
+    if (orbitVisible && !closing && hole.hasAttribute('data-video')) resumeVideo();
+  });
+  video.addEventListener('error', showStill);
   reduceMotion.addEventListener('change', (event) => {
     if (!event.matches || !trigger) return;
 
-    iconSpin?.cancel();
+    showStill();
     if (closing) collapseHole();
-    else if (details.hasAttribute('data-awaiting-reveal')) playReveal();
-    else stopMotion();
+    else {
+      stopMotion();
+      startReveal(false);
+    }
   });
   return close;
 }

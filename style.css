@@ -409,7 +409,9 @@ img { display: block; max-width: 100%; }
 
 .hero-scroll-cue:not(:hover) { text-decoration: none; }
 
-:is(.services, .price-details) { background-color: #080808; }
+:is(.services, .price-details, .work-process) :is(h2, h3) {
+  font-family: Oswald, Impact, "Arial Narrow", sans-serif;
+}
 
 .services {
   position: relative;
@@ -418,7 +420,9 @@ img { display: block; max-width: 100%; }
   scroll-margin-top: calc(0px - var(--anchor-gap));
   overflow: hidden;
   overflow: clip;
+  background-color: var(--ink);
   color: var(--paper);
+  font-family: Bahnschrift, "Segoe UI", Arial, sans-serif;
 }
 
 .service-stars, .service-star-set, .service-star-trails {
@@ -431,33 +435,28 @@ img { display: block; max-width: 100%; }
 
 .service-star-set::before,
 .price-details::before {
+  --service-glow: radial-gradient(ellipse at var(--service-glow-position),
+    color-mix(in srgb, var(--accent) var(--service-glow-strength), transparent), transparent 70%);
+  --glow-fade-depth: clamp(96px, 14vmin, 176px);
+  --glow-fade-stops: transparent,
+    rgb(0 0 0 / 15%) calc(var(--glow-fade-depth) * .25),
+    rgb(0 0 0 / 50%) calc(var(--glow-fade-depth) * .5),
+    rgb(0 0 0 / 85%) calc(var(--glow-fade-depth) * .75),
+    #000 var(--glow-fade-depth);
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at var(--service-glow-position),
-      color-mix(in srgb, var(--accent) var(--service-glow-strength), transparent), transparent 70%),
-    radial-gradient(ellipse at var(--service-light-position),
-      rgb(255 255 255 / var(--service-light-strength)), transparent 72%);
+  background: var(--service-glow);
 }
 
 .service-star-set::before {
-  --price-seam-direction: to top;
   opacity: var(--service-active, 0);
+  mask-image: linear-gradient(to bottom, var(--glow-fade-stops)),
+    linear-gradient(to top, var(--glow-fade-stops));
+  mask-composite: intersect;
   transition: opacity 820ms cubic-bezier(.28, .12, .24, 1);
-}
-
-.services:has(+ .price-details:not([hidden])) .service-star-set::before,
-.price-details::before {
-  --price-seam-depth: clamp(96px, 14vmin, 176px);
-  mask-image: linear-gradient(var(--price-seam-direction),
-    transparent,
-    rgb(0 0 0 / 15%) calc(var(--price-seam-depth) * .25),
-    rgb(0 0 0 / 50%) calc(var(--price-seam-depth) * .5),
-    rgb(0 0 0 / 85%) calc(var(--price-seam-depth) * .75),
-    #000 var(--price-seam-depth));
 }
 
 [data-stars="bot"], .price-details[data-chapter="bot"] {
@@ -608,6 +607,7 @@ img { display: block; max-width: 100%; }
   background: transparent;
   color: var(--paper);
   overflow-wrap: anywhere;
+  font-family: inherit;
   font-size: clamp(.78rem, 1.35vw, clamp(.95rem, 1.06vw, 1.18rem));
   font-weight: 650;
   transition: color 160ms ease;
@@ -655,7 +655,7 @@ img { display: block; max-width: 100%; }
 }
 
 .service-chapters {
-  --service-arrow-size: clamp(62px, 5.25vw, 80px);
+  --service-arrow-size: clamp(50px, 4vw, 64px);
   --service-arrow-edge: clamp(10px, 1.35vw, 26px);
   --service-arrow-gap: 14px;
   --service-gutter: max(16px, 4.5vw);
@@ -705,7 +705,7 @@ img { display: block; max-width: 100%; }
 .service-arrow:active { scale: .94; }
 
 .service-arrow-icon {
-  --service-arrow-stroke: 2.5px;
+  --service-arrow-stroke: 2px;
   position: relative;
   width: 44%;
   height: 24%;
@@ -755,7 +755,6 @@ img { display: block; max-width: 100%; }
 
 .chapter-copy {
   container-type: inline-size;
-  font-family: "Inter Tight", "Segoe UI", Arial, sans-serif;
 }
 
 .chapter-copy h2 {
@@ -875,12 +874,12 @@ img { display: block; max-width: 100%; }
 
 .chapter-price-label {
   margin-bottom: 6px;
-  color: var(--muted-on-dark);
+  color: var(--accent);
   font-size: clamp(.86rem, .96vw, 1.15rem);
 }
 
 .chapter-price-amount {
-  color: var(--accent);
+  color: var(--paper);
   font-size: clamp(1.25rem, min(14cqi, 2.4vw), 3.5rem);
   font-weight: 680;
   font-variant-numeric: tabular-nums;
@@ -896,7 +895,7 @@ img { display: block; max-width: 100%; }
   letter-spacing: 0;
 }
 
-:is(.price-details-trigger, .price-details-close) {
+.price-details-close {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
@@ -909,13 +908,13 @@ img { display: block; max-width: 100%; }
     background-color 200ms ease;
 }
 
-:is(.price-details-trigger, .price-details-close):focus-visible {
+.price-details-close:focus-visible {
   outline-color: #ffb082;
   outline-offset: 3px;
 }
 
 @media (hover: hover) {
-  :is(.price-details-trigger, .price-details-close):hover {
+  .price-details-close:hover {
     translate: 0 -2px;
     scale: 1.035;
     border-color: var(--accent);
@@ -925,59 +924,30 @@ img { display: block; max-width: 100%; }
   .price-details-close:hover > span { translate: 0 -2px; }
 }
 
-:is(.price-details-trigger, .price-details-close):active {
+.price-details-close:active {
   translate: 0 0;
   scale: .96;
 }
 
 .price-details-trigger {
-  justify-self: start;
+  justify-self: end;
+  min-height: 44px;
   min-width: 0;
   max-width: 100%;
-  gap: clamp(5px, .7vw, 10px);
-  padding: 5px clamp(8px, 1vw, 14px) 5px 5px;
-  font: 720 .82rem / 1.18 "Inter Tight", "Segoe UI", sans-serif;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: 700 clamp(1.25rem, 11cqi, 1.8rem) / 1.12 Caveat, "Segoe Print", cursive;
   text-align: left;
+  text-underline-offset: .15em;
+  rotate: -22deg;
+  translate: 0 clamp(-2.2rem, calc(3rem - 23cqi), -.25rem);
 }
 
-.price-details-trigger[aria-expanded="true"] {
-  border-color: var(--accent);
-  background-color: #42291b;
-}
-
-.price-details-icon {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: clamp(28px, 17cqi, 36px);
-  aspect-ratio: 1;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  background: #1a1410;
-  box-shadow: 0 0 13px color-mix(in srgb, var(--accent) 22%, transparent);
-  transition: box-shadow 220ms ease;
-}
-
-.price-details-icon::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
-  border-radius: 50%;
-}
-
-.price-details-icon::after {
-  content: "";
-  width: clamp(11px, 7cqi, 15px);
-  aspect-ratio: 1;
-  background: var(--accent);
-  mask: url("assets/nodstar-star.png") center / contain no-repeat;
-}
-
-.price-details-trigger:hover .price-details-icon,
-.price-details-trigger[aria-expanded="true"] .price-details-icon {
-  box-shadow: 0 0 21px color-mix(in srgb, var(--accent) 43%, transparent);
+.price-details-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  text-decoration: underline;
 }
 
 html.price-details-returning { scroll-snap-type: none; }
@@ -992,12 +962,15 @@ html.price-details-returning { scroll-snap-type: none; }
   scroll-margin-top: var(--anchor-gap);
   scroll-snap-align: start;
   overflow: clip;
+  background-color: #080808;
   color: var(--paper);
 }
 
 .price-details::before {
-  --price-seam-direction: to bottom;
   opacity: .45;
+  mask-image: linear-gradient(to bottom, var(--glow-fade-stops));
+  background: var(--service-glow), radial-gradient(ellipse at var(--service-light-position),
+    rgb(255 255 255 / var(--service-light-strength)), transparent 72%);
 }
 
 .price-vortex {
@@ -1064,15 +1037,27 @@ html.price-details-returning { scroll-snap-type: none; }
 }
 
 .price-black-hole-fallback,
-.price-black-hole-canvas {
+.price-black-hole-video {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.price-black-hole:not([data-rendered]) .price-black-hole-canvas,
-.price-black-hole[data-rendered] .price-black-hole-fallback {
-  display: none;
+.price-black-hole-video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.price-black-hole[data-matte] .price-black-hole-video {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+
+.price-black-hole[data-video] .price-black-hole-video { opacity: 1; }
+.price-black-hole[data-video] .price-black-hole-fallback {
+  visibility: hidden;
 }
 
 .price-details[data-awaiting-reveal] :is(.price-vortex, .price-black-hole, .price-details-list) {
@@ -1179,7 +1164,7 @@ html.price-details-returning { scroll-snap-type: none; }
   position: relative;
   isolation: isolate;
   padding-block: clamp(56px, 8vw, 116px) clamp(56px, 8vw, 124px);
-  background: radial-gradient(ellipse at 38% 45%, rgb(223 105 41 / 9%), transparent 62%), #121212;
+  background: radial-gradient(ellipse at 38% 45%, rgb(223 105 41 / 9%), transparent 62%), var(--ink);
   color: var(--paper);
   font-family: "Inter Tight", "Segoe UI", Arial, sans-serif;
 }
@@ -1318,7 +1303,7 @@ html.price-details-returning { scroll-snap-type: none; }
   .has-hero-animation .hero-word-short { font-size: 1.48em; }
 
   .service-chapters {
-    --service-arrow-size: clamp(50px, 14vw, 62px);
+    --service-arrow-size: clamp(44px, 11vw, 52px);
     --service-arrow-edge: max(8px, 1.4vw);
     --service-arrow-gap: 10px;
     grid-template-rows: auto auto auto;
@@ -1346,6 +1331,10 @@ html.price-details-returning { scroll-snap-type: none; }
     width: min(100%, 246px);
   }
   .chapter-price-amount { font-size: 1.95rem; }
+  .price-details-trigger {
+    rotate: -13deg;
+    translate: 0 -.22em;
+  }
 
   [data-stars="site"] .service-star:nth-child(1) { --star-x: 16%; --star-y: 17%; }
   [data-stars="site"] .service-star:nth-child(2) { --star-x: 88%; --star-y: 22%; }
@@ -1415,10 +1404,10 @@ html.price-details-returning { scroll-snap-type: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .site-top, .service-star-set::before, .service-star, .service-star::after, .service-tabs::before,
-  .service-tabs button, .service-tab-glow, .service-arrow, .price-details-icon { transition: none; }
+  .service-tabs button, .service-tab-glow, .service-arrow { transition: none; }
   .service-arrow:is(:hover, :active) { scale: 1; }
-  :is(.price-details-trigger, .price-details-close),
+  .price-details-close,
   .price-details-close > span { transition: none; }
-  :is(.price-details-trigger, .price-details-close):is(:hover, :active),
+  .price-details-close:is(:hover, :active),
   .price-details-close:hover > span { translate: none; scale: 1; }
 }
