@@ -88,7 +88,7 @@ img { display: block; max-width: 100%; }
 
 .skip-link:focus { transform: none; }
 
-.site-header, .site-footer {
+.site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1276,16 +1276,125 @@ html.price-details-returning { scroll-snap-type: none; }
   }
 }
 
+.contact,
 .site-footer {
-  min-height: 100px;
+  --contact-surface: #0a0a0a;
+  --contact-rule: rgb(255 255 255 / 15%);
+  --contact-halo: color-mix(in srgb, var(--accent) 21%, transparent);
+  --contact-orbit: color-mix(in srgb, var(--accent) 39%, transparent);
+  --contact-star-light: #ffe4c8;
+  --contact-star-mid: #ff9a5d;
+  --contact-star-shadow: #9c371a;
+  --contact-type: "Inter Tight", "Segoe UI", Arial, sans-serif;
+  color: var(--paper);
+  font-family: var(--contact-type);
+}
+
+.contact {
+  --contact-top: #121212;
+  overflow: clip;
+  padding-block: clamp(56px, 8vw, 118px);
+  scroll-margin-top: var(--anchor-gap);
+  background:
+    radial-gradient(ellipse at 75% 55%, var(--contact-halo), transparent 48%),
+    linear-gradient(var(--contact-top), var(--contact-surface) 62%);
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+}
+
+.contact-copy h2 {
+  min-width: 0;
+  font-size: clamp(2.6rem, 7.3vw, 7.5rem);
+  font-weight: 900;
+  line-height: .96;
+  letter-spacing: -.042em;
+  overflow-wrap: break-word;
+}
+
+.contact-copy h2 span {
+  display: block;
+  color: var(--accent);
+}
+
+.contact-copy p {
+  max-width: 32ch;
+  margin-top: clamp(20px, 2.4vw, 36px);
+  color: var(--muted-on-dark);
+  font-size: clamp(1rem, 1.65vw, 1.45rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.contact-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 36rem);
+  aspect-ratio: 1.7;
+  isolation: isolate;
+  background: radial-gradient(ellipse closest-side, var(--contact-halo), transparent);
+}
+
+.contact-mark::before,
+.contact-mark::after {
+  content: "";
+  position: absolute;
+  width: 88%;
+  height: 48%;
+  rotate: -22deg;
+  border: 1px solid var(--contact-orbit);
+  border-radius: 50%;
+}
+
+.contact-mark::after {
+  width: 97%;
+  height: 64%;
+  opacity: .46;
+}
+
+.contact-star {
+  z-index: 1;
+  width: 36%;
+  aspect-ratio: 141 / 137;
+  background: linear-gradient(145deg, var(--contact-star-light), var(--contact-star-mid) 42%,
+    var(--accent) 61%, var(--contact-star-shadow));
+  mask: url("assets/nodstar-star.png") center / contain no-repeat;
+}
+
+.site-footer {
+  border-top: 1px solid var(--contact-rule);
+  background-color: var(--contact-surface);
   font-size: .9rem;
   font-weight: 650;
 }
 
+.site-footer-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px clamp(16px, 4vw, 56px);
+  padding-block: clamp(12px, 2vw, 24px);
+}
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: clamp(16px, 3vw, 44px);
+}
+
+.site-footer-top {
+  justify-self: end;
+}
+
 @media (max-width: 800px) {
   :root { --header-size: 64px; }
-
-  .site-footer { min-height: 68px; }
 
   .hero-layout { gap: 12px; }
   .hero-stage { grid-template-columns: minmax(0, 1fr); }
@@ -1371,6 +1480,24 @@ html.price-details-returning { scroll-snap-type: none; }
 }
 
 @media (max-width: 680px) {
+  .site-nav {
+    gap: clamp(10px, 3.2vw, 22px);
+    font-size: .86rem;
+  }
+
+  .contact-layout { grid-template-columns: minmax(0, 1fr); }
+  .contact-mark {
+    width: min(82%, 18rem);
+    justify-self: end;
+  }
+
+  .site-footer-inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .site-footer-nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
   .price-details-orbit {
     min-height: 18rem;
     aspect-ratio: 1.17;
