@@ -11,6 +11,8 @@
   <script src="star-mesh.js" defer></script>
   <script src="hero-stars.js" defer></script>
   <script src="price-black-hole.js" defer></script>
+  <script src="price-vortex.js" defer></script>
+  <script src="price-item-flights.js" defer></script>
   <script src="work-constellation.js" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -115,7 +117,7 @@
           </button>
         </div>
 
-        <div class="service-chapters">
+        <div class="service-chapters" id="service-chapters">
           <div class="service-chapter" id="chapter-bot" role="tabpanel" aria-labelledby="tab-bot" aria-hidden="true" tabindex="0" data-state="idle" inert>
             <div class="chapter-copy">
               <h2><span>Тг</span> <span class="chapter-title-accent">бот</span></h2>
@@ -270,23 +272,31 @@
               </template>
             </div>
           </div>
+          <button type="button" class="service-arrow service-arrow-prev" data-service-step="-1" aria-label="Предыдущая услуга" aria-controls="service-chapters" hidden>
+            <span class="service-arrow-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="service-arrow service-arrow-next" data-service-step="1" aria-label="Следующая услуга" aria-controls="service-chapters" hidden>
+            <span class="service-arrow-icon" aria-hidden="true"></span>
+          </button>
+          <span class="visually-hidden" role="status" data-service-status></span>
         </div>
       </div>
     </section>
     <section class="price-details" id="price-details" aria-labelledby="price-details-title" hidden>
+      <canvas class="price-vortex" aria-hidden="true"></canvas>
       <div class="price-details-layout frame">
         <div class="price-details-content">
           <p class="price-details-service"></p>
           <h2 id="price-details-title" tabindex="-1">Что входит в цену?</h2>
-          <button class="price-details-close" type="button">Свернуть <span aria-hidden="true">↑</span></button>
         </div>
         <div class="price-details-orbit">
           <div class="price-black-hole" aria-hidden="true">
-            <img class="price-black-hole-fallback" src="assets/price-black-hole.svg" alt="" width="600" height="600">
+            <img class="price-black-hole-fallback" src="assets/price-black-hole.webp" alt="" width="1100" height="478">
             <canvas class="price-black-hole-canvas"></canvas>
           </div>
           <ul class="price-details-list" role="list"></ul>
         </div>
+        <button class="price-details-close" type="button">Свернуть <span aria-hidden="true">↑</span></button>
       </div>
     </section>
 
@@ -327,6 +337,7 @@
     </section>
   </main>
 
+  <div class="price-item-flights" aria-hidden="true" hidden></div>
   <footer class="site-footer frame">
     <a class="wordmark" href="#top" aria-label="НОДСТАР, на главную">НОДСТАР</a>
     <a href="#top">Наверх</a>

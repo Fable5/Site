@@ -150,6 +150,8 @@ function initServiceChapters() {
   const section = document.querySelector('#services');
   const list = section.querySelector('.service-tabs');
   const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const arrows = [...section.querySelectorAll('[data-service-step]')];
+  const status = section.querySelector('[data-service-status]');
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
   const galleries = panels.map((panel) => panel.querySelector('.chapter-gallery'));
   const details = panels.map((panel) => [...panel.querySelectorAll('.chapter-copy, .chapter-price')]);
@@ -200,6 +202,10 @@ function initServiceChapters() {
     if (!transition && requested !== active) show(requested);
   }
 
+  function adjacent(direction) {
+    return (requested + direction + tabs.length) % tabs.length;
+  }
+
   function finishTransition() {
     if (!transition) return;
 
@@ -225,6 +231,7 @@ function initServiceChapters() {
       panels[index].dataset.state = selected ? 'active' : motion && index === previous ? 'leaving' : 'idle';
     });
     positionTabIndicator();
+    if (arrows.includes(document.activeElement)) status.textContent = tabs[next].textContent.trim();
 
     if (!motion) return;
 
@@ -252,10 +259,14 @@ function initServiceChapters() {
   }
 
   tabs.forEach((tab, index) => tab.addEventListener('click', () => select(index)));
+  arrows.forEach((arrow) => {
+    arrow.addEventListener('click', () => select(adjacent(Number(arrow.dataset.serviceStep))));
+    arrow.hidden = false;
+  });
   list.addEventListener('keydown', (event) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     let next;
-    if (direction) next = (requested + direction + tabs.length) % tabs.length;
+    if (direction) next = adjacent(direction);
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = tabs.length - 1;
     else return;
@@ -282,101 +293,68 @@ function initPriceDetails(section, reduceMotion) {
   const hole = details.querySelector('.price-black-hole');
   const service = details.querySelector('.price-details-service');
   const list = details.querySelector('.price-details-list');
+  const flightLayer = document.querySelector('.price-item-flights');
+  const background = details.querySelector('.price-vortex');
+  const vortex = initPriceVortex(background, hole, reduceMotion);
   const page = document.documentElement;
   const labelOrigin = 'var(--item-center) var(--item-origin) scale(.5)';
-  const labelFlights = [
-    { angle: 178, duration: 1080 },
-    { angle: -170, duration: 1050 },
-    { angle: -174, duration: 1100 },
-    { angle: 142, duration: 1000 }
-  ];
-  const flightPoses = [
-    [0, 1], [.14, 1.02], [.28, .96], [.41, .83], [.54, .58],
-    [.67, .27], [.8, .05], [.91, -.028], [1, 0]
-  ];
-  const formationDuration = 2000;
+  const orbit = hole.parentElement;
+  const formationDuration = 740;
+  const itemFlightDuration = 1600;
+  const revealObserver = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio >= .2 && details.hasAttribute('data-awaiting-reveal')) playReveal();
+  }, { threshold: .2, rootMargin: '0px 0px -44px' });
   let trigger;
   let holeScene;
   let iconSpin;
   let animations = [];
+  let cancelFlights;
   let frame = 0;
   let closing = false;
 
   function stopMotion() {
+    revealObserver.unobserve(orbit);
+    delete details.dataset.awaitingReveal;
     for (const animation of animations) animation.cancel();
     animations = [];
+    cancelFlights?.();
+    cancelFlights = null;
     cancelAnimationFrame(frame);
     frame = 0;
     page.classList.remove('price-details-returning');
   }
 
+  function playReveal() {
+    revealObserver.unobserve(orbit);
+    delete details.dataset.awaitingReveal;
+    vortex?.start();
+    const rendered = holeScene?.start();
+    if (reduceMotion.matches) return;
+
+    if (!rendered) {
+      animations.push(hole.querySelector('.price-black-hole-fallback').animate([
+        { opacity: 0, transform: 'scale(.25)', filter: 'brightness(.9)' },
+        { opacity: .82, transform: 'scale(.72)', filter: 'brightness(1.15)', offset: .43 },
+        { opacity: 1, transform: 'scale(1)', filter: 'brightness(1)' }
+      ], { duration: formationDuration, easing: 'cubic-bezier(.28, .1, .24, 1)' }));
+    }
+
+    cancelFlights = animatePriceItems(list, flightLayer, hole, itemFlightDuration);
+  }
+
   function expandHole() {
     stopMotion();
     if (holeScene === undefined) holeScene = initPriceBlackHole(hole, reduceMotion, formationDuration);
-    holeScene?.start();
-    if (reduceMotion.matches) return;
-
-    const fallbackReveal = holeScene ? null : hole.querySelector('.price-black-hole-fallback').animate([
-      { opacity: 0, clipPath: 'circle(19%)', transform: 'scale(.035)' },
-      { opacity: 1, clipPath: 'circle(34%)', transform: 'scale(.21)', offset: .2 },
-      { opacity: 1, clipPath: 'circle(72%)', transform: 'scale(1)' }
-    ], { duration: formationDuration, easing: 'cubic-bezier(.3, .22, .45, 1)' });
-
-    const viewportWidth = page.clientWidth;
-    const viewportHeight = window.innerHeight;
-    const topEntryDrift = window.matchMedia('(max-width: 680px)').matches ? .60 : -.11;
-    const scrollInset = (parseFloat(getComputedStyle(page).scrollPaddingTop) || 0) +
-      (parseFloat(getComputedStyle(details).scrollMarginTop) || 0);
-    const scrollTarget = window.scrollY + details.getBoundingClientRect().top - scrollInset;
-    const scrollLimit = page.scrollHeight - viewportHeight;
-    const scrollOffset = Math.min(scrollLimit, Math.max(0, scrollTarget)) - window.scrollY;
-    const items = [...list.children];
-    const itemBounds = items.map(label => label.getBoundingClientRect());
-    const labels = items.map((label, index) => {
-      const { angle, duration } = labelFlights[index];
-      const { left, top, width, height } = itemBounds[index];
-      const centerX = left + width / 2;
-      const centerY = top + height / 2;
-      const radians = angle * Math.PI / 180;
-      const cosine = Math.abs(Math.cos(radians));
-      const sine = Math.abs(Math.sin(radians));
-      const clearanceX = (width * cosine + height * sine) / 2 + 36;
-      const clearanceY = (width * sine + height * cosine) / 2 + 36;
-      const [x, y] = [
-        [viewportWidth * topEntryDrift, scrollOffset - centerY - clearanceY],
-        [viewportWidth - centerX + clearanceX, -viewportHeight * .11],
-        [viewportWidth * .07, scrollLimit - window.scrollY + viewportHeight - centerY + clearanceY],
-        [-centerX - clearanceX, viewportHeight * .09]
-      ][index];
-      const distance = Math.hypot(x, y);
-      const bend = Math.min(145, viewportWidth * .24, distance * .34) / distance;
-      const pull = index === 2 ? .1 : .42;
-      const controlX = x * pull - y * bend;
-      const controlY = y * pull + x * bend;
-      const flight = flightPoses.map(([offset, turn]) => {
-        const remaining = 1 - offset;
-        const curve = 2 * remaining * offset;
-        const tx = remaining ** 2 * x + curve * controlX;
-        const ty = remaining ** 2 * y + curve * controlY;
-        return {
-          offset,
-          opacity: Math.min(1, offset * 4),
-          transform: `var(--item-center) translate(${tx}px, ${ty}px) rotate(${angle * turn}deg) scale(${.82 + offset * .18})`
-        };
-      });
-      return label.animate(flight, {
-        delay: 510 + index * 100,
-        duration,
-        easing: 'cubic-bezier(.43, .14, .31, .94)',
-        fill: 'backwards'
-      });
-    });
-    animations = labels;
-    if (fallbackReveal) animations.push(fallbackReveal);
+    if (reduceMotion.matches) {
+      playReveal();
+      return;
+    }
+    details.dataset.awaitingReveal = '';
+    revealObserver.observe(orbit);
   }
 
   function collapseHole() {
-    if (reduceMotion.matches) {
+    if (reduceMotion.matches || details.hasAttribute('data-awaiting-reveal')) {
       section.scrollIntoView({ block: 'start', behavior: 'instant' });
       finishClosing();
       return;
@@ -397,6 +375,9 @@ function initPriceDetails(section, reduceMotion) {
       duration: element === hole ? duration : 410,
       easing: 'cubic-bezier(.5, 0, .65, 1)',
       fill: 'forwards'
+    }));
+    animations.push(background.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration, easing: 'ease-out', fill: 'forwards'
     }));
 
     const startScroll = window.scrollY;
@@ -421,6 +402,7 @@ function initPriceDetails(section, reduceMotion) {
     closing = false;
     details.hidden = true;
     holeScene?.stop();
+    vortex?.stop();
     stopMotion();
     iconSpin?.cancel();
   }
@@ -458,6 +440,7 @@ function initPriceDetails(section, reduceMotion) {
       closing = false;
       trigger = button;
       trigger.setAttribute('aria-expanded', 'true');
+      details.dataset.chapter = section.dataset.chapter;
       service.textContent = chapter.querySelector('h2').textContent.trim();
       list.replaceChildren(items.content.cloneNode(true));
       details.hidden = false;
@@ -482,6 +465,7 @@ function initPriceDetails(section, reduceMotion) {
 
     iconSpin?.cancel();
     if (closing) collapseHole();
+    else if (details.hasAttribute('data-awaiting-reveal')) playReveal();
     else stopMotion();
   });
   return close;

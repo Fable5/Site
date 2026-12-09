@@ -3,6 +3,17 @@ function initPriceBlackHole(hole, reduceMotion, formationDuration) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
   if (!gl) return null;
 
+  const projectionSource = `
+    const float focalLength = 0.55;
+    const float cameraDistance = 10.5;
+
+    mat2 rotate(float angle) {
+      float s = sin(angle);
+      float c = cos(angle);
+      return mat2(c, s, -s, c);
+    }
+  `;
+
   const vertexSource = `
     attribute vec2 position;
     varying vec2 uv;
@@ -17,87 +28,212 @@ function initPriceBlackHole(hole, reduceMotion, formationDuration) {
     precision highp float;
     varying vec2 uv;
     uniform float time;
-    uniform float opening;
     uniform float formation;
+    uniform float aspect;
+    uniform vec2 view;
+    ${projectionSource}
 
     vec4 accretion(vec3 hit) {
-      float r = length(hit.xz);
-      if (r <= 1.33 || r >= 3.78) return vec4(0.0);
+      float radius = length(hit.xz);
+      if (radius <= 0.83 || radius >= 4.95) return vec4(0.0);
 
-      float a = atan(hit.z, hit.x);
-      // All filaments start together. The inner arcs brighten and wrap sooner.
-      float band = (r - 1.33) / 2.45;
-      float front = a - (0.9 + r * 2.6 - time * 0.72);
-      float angle = abs(atan(sin(front), cos(front)));
-      float sweep = 1.0 - pow(1.0 - formation, mix(4.5, 1.0, band));
-      float arc = mix(0.18, 3.53, sweep);
-      float ignition = pow(formation, mix(0.55, 3.1, band)) *
-        (1.0 - smoothstep(arc - 0.28, arc, angle));
-      float edge = smoothstep(1.33, 1.57, r) * (1.0 - smoothstep(3.24, 3.78, r));
-      float phase = a - time * (1.05 / (r * sqrt(r)));
-      float warp = sin(phase * 3.0 + r * 9.0) * 0.85 + sin(phase * 7.0 - r * 5.2) * 0.26;
-      float fine = 0.5 + 0.5 * sin(r * 61.0 + warp * 1.4);
-      float filament = 0.5 + 0.5 * sin(r * 24.0 + warp * 2.4);
-      float knot = pow(0.5 + 0.5 * sin(phase * 4.0 - r * 11.0 + warp), 3.0);
-      float heat = edge * (0.38 + 0.32 * filament + 0.10 * fine + 0.23 * knot);
-      heat *= mix(1.0, 0.65, smoothstep(1.6, 3.6, r)) * (0.91 + 0.16 * sin(a + 0.7));
-      vec3 orange = mix(vec3(0.94, 0.24, 0.05), vec3(1.0, 0.85, 0.48), smoothstep(0.22, 0.78, heat));
-      return vec4(orange, clamp(heat, 0.0, 1.0) * ignition);
-    }
+      float angle = atan(hit.z, hit.x);
+      float orbit = angle - time * 1.28 / (radius * sqrt(radius));
+      float ripple = sin(orbit * 3.0 - radius * 2.2) + 0.38 * sin(orbit * 7.0 + radius * 3.4);
+      float streak = 0.5 + 0.5 * sin(radius * 30.0 + ripple * 2.8);
+      float stream = 0.5 + 0.5 * sin(radius * 14.0 + ripple * 2.2 + sin(orbit * 5.0));
+      float gap = 0.5 + 0.5 * sin(orbit * 4.0 + radius * 8.2 + ripple);
+      float broken = smoothstep(-0.55, 0.7, sin(orbit * 3.0 - radius * 8.0 + ripple) +
+        0.4 * sin(orbit * 11.0 + radius * 9.0));
+      float inner = 1.0 - smoothstep(1.65, 2.75, radius + 0.19 * ripple);
+      float edge = smoothstep(0.83, 1.02, radius) * (1.0 - smoothstep(4.15, 4.95, radius + 0.15 * ripple));
+      float band = smoothstep(1.0, 4.95, radius);
+      float reveal = smoothstep(mix(0.01, 0.14, band), mix(0.65, 0.96, band), formation);
 
-    mat2 rotate(float angle) {
-      float s = sin(angle);
-      float c = cos(angle);
-      return mat2(c, s, -s, c);
+      // Keep the outer disk blue on the left and warmer on the approaching side.
+      float warm = smoothstep(-0.23, 0.83, (hit.x + 0.48 * hit.z) / radius);
+      vec3 blue = mix(vec3(0.09, 0.16, 1.0), vec3(0.24, 0.87, 1.0), smoothstep(0.67, 0.98, stream));
+      vec3 red = mix(vec3(1.0, 0.12, 0.19), vec3(1.0, 0.36, 0.32), stream);
+      vec3 outer = mix(blue, red, warm);
+      outer = mix(outer, vec3(0.34, 0.98, 0.86), smoothstep(0.93, 1.0, streak) * gap * 0.72);
+
+      vec3 whiteGold = mix(vec3(0.84, 0.94, 1.0), vec3(1.0, 0.97, 0.67), smoothstep(-0.8, 0.85, hit.z));
+      vec3 accent = mix(vec3(0.29, 0.99, 0.72), vec3(1.0, 0.27, 0.51), smoothstep(0.24, 0.81, gap));
+      float flecks = smoothstep(0.73, 0.97, stream) * smoothstep(0.88, 1.82, radius) * 0.76;
+      float filaments = 0.055 + 0.79 * smoothstep(0.64, 0.97, streak) * (0.2 + 0.8 * broken) +
+        0.37 * smoothstep(0.50, 0.97, stream) * gap;
+      float opacity = edge * reveal * mix(filaments, 0.89 + 0.11 * streak, inner);
+      return vec4(mix(outer, mix(whiteGold, accent, flecks), inner), opacity);
     }
 
     void main() {
-      // The horizon and disk share one growing projection.
-      float growth = formation * (1.0 + formation * (1.0 - formation));
-      vec2 p = rotate(0.27 - 0.34 * opening) * uv / mix(0.035, 1.0, growth);
-      if (formation <= 0.0 || dot(p, p) > 1.7) {
-        gl_FragColor = vec4(0.0);
+      vec2 screen = rotate(view.x) * (uv * vec2(1.0, aspect));
+      float rise = formation / mix(0.57, 1.0, formation);
+      float growth = smoothstep(0.0, 0.96, rise);
+      vec2 p = screen / mix(0.22, 1.0, growth);
+
+      // A broad wave follows the expanding disk and falls away as the edge settles.
+      vec4 glow = vec4(0.0);
+      if (formation > 0.015 && formation < 0.79) {
+        vec2 pulsePosition = screen * vec2(1.0, 3.5);
+        float distanceToPulse = (length(pulsePosition) - mix(0.11, 0.87, growth)) * 12.0;
+        float pulse = exp(-distanceToPulse * distanceToPulse);
+        float ignition = smoothstep(0.015, 0.25, formation) * (1.0 - smoothstep(0.34, 0.79, formation));
+        float emission = ignition * (0.27 * pulse + 0.15 * exp(-dot(pulsePosition, pulsePosition) * 5.0));
+        vec3 pulseColor = mix(vec3(0.34, 0.70, 1.0), vec3(1.0, 0.66, 0.44), smoothstep(-0.38, 0.46, screen.x));
+        glow = vec4(pulseColor * emission, emission);
+      }
+      if (formation <= 0.0 || abs(p.y) > 0.55 || abs(p.x) > 1.2) {
+        gl_FragColor = glow;
         return;
       }
 
-      float tilt = 0.21 + opening * 0.28;
-      vec3 eyeAxis = vec3(0.0, sin(tilt), cos(tilt));
+      vec3 eyeAxis = vec3(0.0, sin(view.y), cos(view.y));
       vec3 up = vec3(0.0, eyeAxis.z, -eyeAxis.y);
-      vec3 point = eyeAxis * 8.9;
-      vec3 velocity = normalize(-eyeAxis + 0.52 * (vec3(p.x, 0.0, 0.0) + up * p.y));
+      vec3 point = eyeAxis * cameraDistance;
+      vec3 velocity = normalize(-eyeAxis + focalLength * (vec3(p.x, 0.0, 0.0) + up * p.y));
       vec3 angularMomentum = cross(point, velocity);
-      float gravity = 0.78 * dot(angularMomentum, angularMomentum);
+      float gravity = 0.5 * dot(angularMomentum, angularMomentum);
       vec4 light = vec4(0.0);
-      float nearest = 10.0;
+      float nearest = length(point);
 
-      // Trace a curved ray and collect light each time it crosses the disk.
-      for (int stepIndex = 0; stepIndex < 52; stepIndex++) {
-        float r2 = dot(point, point);
-        float r = sqrt(r2);
-        nearest = min(nearest, r);
-        if (r < 0.54 || (r > 9.0 && dot(point, velocity) > 0.0) || light.a > 0.985) break;
+      // Project distant streams directly and trace curved rays near the horizon.
+      vec3 diskHit = point - velocity * (point.y / min(-0.001, velocity.y));
+      float diskRadius = length(diskHit.xz);
+      vec4 disk = accretion(diskHit);
+      disk.a *= smoothstep(1.9, 2.75, diskRadius);
 
-        float stepSize = clamp(r * 0.16, 0.046, 0.57);
-        velocity -= point * (gravity * stepSize / (r2 * r2 * r));
-        vec3 next = point + velocity * stepSize;
+      float lensCoverage = 1.0 - smoothstep(0.34, 0.48, length(p));
+      if (lensCoverage > 0.0) {
+        for (int stepIndex = 0; stepIndex < 76; stepIndex++) {
+          float r2 = dot(point, point);
+          float r = sqrt(r2);
+          float radialVelocity = dot(point, velocity);
+          nearest = min(nearest, r);
+          if (r < 0.34 || (r > cameraDistance && radialVelocity > 0.0) || light.a > 0.994) break;
 
-        if (point.y * next.y < 0.0) {
-          vec3 crossing = mix(point, next, point.y / (point.y - next.y));
-          vec4 layer = accretion(crossing);
-          light += vec4(layer.rgb * layer.a, layer.a) * (1.0 - light.a);
+          float stepSize = clamp(r * 0.15, 0.033, 0.8);
+          velocity -= point * (gravity * stepSize / (r2 * r2 * r));
+          vec3 next = point + velocity * stepSize;
+          if ((point.y > 0.0) != (next.y > 0.0)) {
+            vec3 crossing = mix(point, next, point.y / (point.y - next.y));
+            vec4 layer = accretion(crossing);
+            layer.a *= 1.0 - smoothstep(1.99, 2.85, length(crossing.xz));
+            if (radialVelocity > 0.0) layer.a *= smoothstep(-0.05, 0.045, p.y);
+            light += vec4(layer.rgb * layer.a, layer.a) * (1.0 - light.a);
+          }
+          point = next;
         }
-        point = next;
       }
+      light *= lensCoverage;
 
-      float horizon = 1.0 - smoothstep(0.55, 0.68, nearest);
-      float corona = exp(-dot(p * vec2(1.05, 2.25), p * vec2(1.05, 2.25)) * 3.0) * 0.18;
-      corona *= smoothstep(0.0, 1.0, formation);
-      float rim = exp(-abs(nearest - 0.85) * 12.0) * 0.27 * pow(formation, 0.7);
-      float glow = (rim + corona) * (1.0 - horizon) * (1.0 - light.a);
-      light += vec4(vec3(1.0, 0.26, 0.04) * glow, glow);
-      light.a += horizon * (1.0 - light.a) * 0.97 * smoothstep(0.0, 0.11, formation);
-      // The accumulated RGB already includes opacity, as the canvas compositor expects.
-      gl_FragColor = light;
+      float shadow = (1.0 - smoothstep(0.35, 0.40, nearest)) * smoothstep(-0.13, -0.055, p.y);
+      disk.a *= 1.0 - shadow * (1.0 - step(0.0, diskHit.z));
+      light += vec4(disk.rgb * disk.a, disk.a) * (1.0 - light.a);
+      float rim = exp(-abs(nearest - 0.60) * 18.0) * 0.22 * smoothstep(-0.08, 0.06, p.y);
+      float halo = exp(-dot(p * vec2(3.3, 4.9), p * vec2(3.3, 4.9))) * 0.19;
+      float haze = exp(-p.y * p.y * 107.0 - p.x * p.x * 3.8) * 0.16;
+      vec3 glowColor = mix(vec3(0.24, 0.40, 0.92), vec3(0.88, 0.25, 0.28), smoothstep(-0.36, 0.65, p.x));
+      float remainingLight = (1.0 - light.a) * smoothstep(0.0, 0.88, formation);
+      light += remainingLight * vec4(
+        (vec3(1.0, 0.94, 0.67) * (rim + halo) + glowColor * haze) * (1.0 - shadow),
+        (rim + halo + haze) * (1.0 - shadow) + shadow
+      );
+      // Soften the outer edge where the shader stops tracing.
+      light *= 1.0 - smoothstep(0.43, 0.55, abs(p.y));
+      gl_FragColor = light + glow * (1.0 - light.a);
+    }
+  `;
+
+  const particleVertexSource = `
+    attribute vec4 seed;
+    uniform float time;
+    uniform float formation;
+    uniform vec2 view;
+    uniform vec2 resolution;
+    uniform float pixelRatio;
+    varying vec4 particleLight;
+    varying vec2 direction;
+    varying vec3 shape;
+    ${projectionSource}
+
+    vec3 particlePosition(float seconds, float progress) {
+      float angle = 6.283185 * seed.x + seconds * mix(0.82, 0.19, seed.y);
+      float radius = mix(2.85, 5.35, seed.y);
+      float height = (seed.z - 0.5) * mix(0.28, 2.75, step(0.70, abs(seed.w)));
+      height += sin(angle * 2.0 + seed.y * 8.0) * 0.12;
+      if (seed.w > 0.0) {
+        float fall = smoothstep(seed.x * 0.18, 0.83 + seed.x * 0.14, progress);
+        angle += fall * (1.35 + seed.z * 0.75);
+        radius = mix(5.3 + seed.y * 1.3, 1.65 + seed.y, fall);
+        height = (seed.z - 0.5) * 4.2 * (1.0 - fall);
+      }
+      return vec3(cos(angle) * radius, height, sin(angle) * radius);
+    }
+
+    vec2 project(vec3 world) {
+      vec3 eyeAxis = vec3(0.0, sin(view.y), cos(view.y));
+      vec3 up = vec3(0.0, eyeAxis.z, -eyeAxis.y);
+      float depth = cameraDistance - dot(world, eyeAxis);
+      return rotate(-view.x) * vec2(world.x, dot(world, up)) / (depth * focalLength);
+    }
+
+    void main() {
+      float entering = step(0.0, seed.w);
+      float introAlpha = smoothstep(seed.x * 0.17, 0.21 + seed.x * 0.17, formation) *
+        (1.0 - smoothstep(0.49 + seed.x * 0.18, 0.96, formation));
+      float dustAlpha = smoothstep(0.25, 0.72, formation) * (0.41 + 0.22 * sin(time * 2.0 + seed.x * 24.0));
+      float alpha = mix(dustAlpha, introAlpha * 0.72, entering);
+      vec2 head = project(particlePosition(time, formation));
+      vec2 previous = project(particlePosition(time - 0.048, formation - 0.065));
+      vec2 delta = (head - previous) * resolution.x * 0.5;
+      float speed = length(delta);
+      direction = delta / max(0.001, speed);
+      float trail = min(speed * mix(0.72, 0.90, entering), mix(33.0, 24.0, entering) * pixelRatio);
+      float radius = mix(0.82, 1.62, abs(seed.w)) * pixelRatio;
+      float size = trail + radius * 5.0;
+      vec2 center = (head * resolution.x - direction * trail) / resolution;
+      gl_Position = vec4(center, 0.0, 1.0);
+      gl_PointSize = size;
+      shape = vec3(size, trail, radius);
+
+      vec3 tint = mix(vec3(0.35, 0.72, 1.0), vec3(1.0, 0.51, 0.33), smoothstep(-0.25, 0.45, head.x));
+      tint = mix(tint, vec3(0.98, 0.95, 0.79), smoothstep(0.78, 0.98, abs(seed.w)));
+      particleLight = vec4(tint, alpha * smoothstep(0.12, 0.18, length(head)));
+    }
+  `;
+
+  const particleFragmentSource = `
+    precision highp float;
+    varying vec4 particleLight;
+    varying vec2 direction;
+    varying vec3 shape;
+
+    void main() {
+      vec2 offset = (gl_PointCoord - 0.5) * vec2(shape.x, -shape.x);
+      float halfTrail = shape.y * 0.5;
+      float along = dot(offset, direction);
+      float trailingPoint = clamp(along, -halfTrail, halfTrail);
+      float distanceToTrail = length(offset - direction * trailingPoint) / shape.z;
+      float distanceToHead = length(offset - direction * halfTrail) / shape.z;
+      float trail = exp(-distanceToTrail * distanceToTrail * 2.6) * smoothstep(-halfTrail - 0.5, halfTrail + 0.5, along);
+      float head = exp(-distanceToHead * distanceToHead * 1.4);
+      float alpha = max(head, trail * 0.6) * particleLight.a;
+      vec3 color = mix(particleLight.rgb, vec3(1.0, 0.98, 0.92), head * 0.57);
+      gl_FragColor = vec4(color * alpha, alpha);
+    }
+  `;
+
+  const upscaleFragmentSource = `
+    precision highp float;
+    varying vec2 uv;
+    uniform sampler2D scene;
+    uniform vec2 sourceSize;
+    uniform vec2 textureSize;
+
+    void main() {
+      vec2 texel = clamp((uv * 0.5 + 0.5) * sourceSize, vec2(0.5), sourceSize - 0.5);
+      gl_FragColor = texture2D(scene, texel / textureSize);
     }
   `;
 
@@ -110,48 +246,140 @@ function initPriceBlackHole(hole, reduceMotion, formationDuration) {
     return null;
   }
 
-  const vertex = compile(gl.VERTEX_SHADER, vertexSource);
-  const fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
-  if (!vertex || !fragment) return null;
-  const program = gl.createProgram();
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  function linkProgram(vertexCode, fragmentCode, attribute) {
+    const vertex = compile(gl.VERTEX_SHADER, vertexCode);
+    const fragment = compile(gl.FRAGMENT_SHADER, fragmentCode);
+    if (!vertex || !fragment) {
+      if (vertex) gl.deleteShader(vertex);
+      if (fragment) gl.deleteShader(fragment);
+      return null;
+    }
 
-  gl.useProgram(program);
-  const position = gl.getAttribLocation(program, 'position');
-  const time = gl.getUniformLocation(program, 'time');
-  const opening = gl.getUniformLocation(program, 'opening');
-  const formation = gl.getUniformLocation(program, 'formation');
+    const program = gl.createProgram();
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.bindAttribLocation(program, 0, attribute);
+    gl.linkProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+    gl.deleteProgram(program);
+    return null;
+  }
+
+  function getUniforms(program, names) {
+    return Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]));
+  }
+
+  const program = linkProgram(vertexSource, fragmentSource, 'position');
+  if (!program) return null;
+  const diskUniforms = getUniforms(program, ['time', 'formation', 'view', 'aspect']);
   const triangle = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, triangle);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  const upscaleProgram = linkProgram(vertexSource, upscaleFragmentSource, 'position');
+  const upscaleUniforms = upscaleProgram && getUniforms(upscaleProgram, ['sourceSize', 'textureSize']);
+  const renderTexture = upscaleProgram && gl.createTexture();
+  const renderTarget = renderTexture && gl.createFramebuffer();
+  if (renderTarget) {
+    gl.bindTexture(gl.TEXTURE_2D, renderTexture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, renderTarget);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, renderTexture, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  const dustCount = 82;
+  const particleCount = 196;
+  const particleProgram = linkProgram(particleVertexSource, particleFragmentSource, 'seed');
+  const particleUniforms = particleProgram &&
+    getUniforms(particleProgram, ['time', 'formation', 'view', 'resolution', 'pixelRatio']);
+  const particleBuffer = particleProgram && gl.createBuffer();
+  if (particleBuffer) {
+    // A repeatable distribution keeps the resting scene consistent across visits.
+    const seeds = new Float32Array(particleCount * 4);
+    for (let i = 0; i < particleCount; i++) {
+      seeds[i * 4] = (0.5 + i * 0.61803399) % 1;
+      seeds[i * 4 + 1] = (0.5 + i * 0.75487767) % 1;
+      seeds[i * 4 + 2] = (0.5 + i * 0.56984029) % 1;
+      const size = 0.1 + ((0.5 + i * 0.43857902) % 1) * 0.9;
+      seeds[i * 4 + 3] = i < dustCount ? -size : size;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  }
+
+  gl.enableVertexAttribArray(0);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   let visible = false;
   let active = false;
   let frame = 0;
-  let started = null;
+  let started = 0;
   let lastDraw = 0;
+  let layoutWidth = 0;
+  let canUpscale = false;
+  const minRenderWidth = 640;
 
   function draw(now) {
-    const elapsed = started === null ? 0 : now - started;
-    const seconds = elapsed / 1000;
-    const progress = Math.min(1, elapsed / formationDuration);
-    const remaining = 1 - progress;
-    gl.uniform1f(time, reduceMotion.matches ? 0 : seconds + 1.6 * (1 - remaining ** 3));
-    gl.uniform1f(opening, reduceMotion.matches ? 0 : remaining ** 2);
-    gl.uniform1f(formation, reduceMotion.matches ? 1 : progress);
+    const elapsed = now - started;
+    const progress = reduceMotion.matches ? 1 : Math.min(1, elapsed / formationDuration);
+    const settle = progress ** 2 * (3 - 2 * progress);
+    // Reach full detail before the motion finishes, keeping the onscreen canvas at one size.
+    const detailProgress = Math.min(1, Math.max(0, (progress - 0.12) / (0.75 - 0.12)));
+    const detailEase = detailProgress ** 2 * (3 - 2 * detailProgress);
+    const detail = detailEase * (0.25 + 0.75 * detailEase);
+    const width = canUpscale ? Math.round(minRenderWidth + (canvas.width - minRenderWidth) * detail) : canvas.width;
+    const height = Math.round(canvas.height * width / canvas.width);
+    const upscale = width < canvas.width;
+    const opening = 1 - settle;
+    const time = reduceMotion.matches ? 0 : elapsed / 1000 + 0.18 * settle;
+    const roll = -0.045 + 0.06 * opening + 0.024 * Math.sin(time * 0.38);
+    const tilt = 0.15 + 0.075 * opening + 0.023 * Math.sin(time * 0.48);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, upscale ? renderTarget : null);
+    gl.viewport(0, 0, width, height);
+    gl.disable(gl.BLEND);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, triangle);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(diskUniforms.time, time);
+    gl.uniform1f(diskUniforms.formation, progress);
+    gl.uniform2f(diskUniforms.view, roll, tilt);
+    gl.uniform1f(diskUniforms.aspect, canvas.height / canvas.width);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    if (upscale) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(upscaleProgram);
+      gl.uniform2f(upscaleUniforms.sourceSize, width, height);
+      gl.uniform2f(upscaleUniforms.textureSize, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    if (particleBuffer) {
+      gl.enable(gl.BLEND);
+      gl.useProgram(particleProgram);
+      gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(particleUniforms.time, time);
+      gl.uniform1f(particleUniforms.formation, progress);
+      gl.uniform2f(particleUniforms.view, roll, tilt);
+      gl.uniform2f(particleUniforms.resolution, canvas.width, canvas.height);
+      gl.uniform1f(particleUniforms.pixelRatio, canvas.width / layoutWidth);
+      gl.drawArrays(gl.POINTS, 0, progress < 1 ? particleCount : dustCount);
+    }
     lastDraw = now;
   }
 
   function tick(now) {
-    if (now - lastDraw >= 32) draw(now);
+    const entering = now - started < formationDuration;
+    if (now - lastDraw >= (entering ? 15 : 32)) draw(now);
     frame = requestAnimationFrame(tick);
   }
 
@@ -160,15 +388,25 @@ function initPriceBlackHole(hole, reduceMotion, formationDuration) {
     frame = 0;
     if (!active) return;
 
-    const size = Math.min(420, Math.round(hole.clientWidth));
-    if (!size) return;
-    if (canvas.width !== size) {
-      canvas.width = canvas.height = size;
-      gl.viewport(0, 0, size, size);
+    layoutWidth = hole.clientWidth;
+    const layoutHeight = hole.clientHeight;
+    if (!layoutWidth || !layoutHeight) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5, 1100 / layoutWidth);
+    const width = Math.round(layoutWidth * scale);
+    const height = Math.round(layoutHeight * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      canUpscale = false;
+      if (renderTarget && width > minRenderWidth) {
+        gl.bindTexture(gl.TEXTURE_2D, renderTexture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, renderTarget);
+        canUpscale = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
     }
-    const now = performance.now();
-    if (visible && started === null) started = now;
-    draw(now);
+    draw(performance.now());
     hole.dataset.rendered = 'true';
 
     if (visible && !reduceMotion.matches) frame = requestAnimationFrame(tick);
@@ -189,9 +427,10 @@ function initPriceBlackHole(hole, reduceMotion, formationDuration) {
   return {
     start() {
       if (gl.isContextLost()) return;
-      started = null;
+      started = performance.now();
       active = true;
       syncMotion();
+      return true;
     },
     stop() {
       active = false;
