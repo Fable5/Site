@@ -1,7 +1,7 @@
 function animatePriceItems(list, layer, hole, duration) {
   const trailColors = ['#aacbff', '#ffb294', '#9edfff', '#ffc294'];
-  const trailOpacities = [.40, .26, .15, .075];
-  const trailInterval = 48;
+  const trailOpacities = [.38, .15];
+  const trailInterval = 52;
   const tracks = [...list.children].map((item, index) => {
     const label = document.createElement('div');
     label.className = 'price-flight-label';

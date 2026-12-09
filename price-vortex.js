@@ -136,7 +136,7 @@ function initPriceVortex(canvas, hole, reduceMotion) {
     if (width !== nextWidth || height !== nextHeight) {
       width = nextWidth;
       height = nextHeight;
-      const scale = Math.min(window.devicePixelRatio || 1, 1.35, 1520 / width);
+      const scale = Math.min(window.devicePixelRatio || 1, 1, 960 / width);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
       context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
