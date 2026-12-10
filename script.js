@@ -554,5 +554,16 @@ function initPriceDetails(section, reduceMotion) {
   return close;
 }
 
+function initContactQr() {
+  const art = document.querySelector('.contact-qr-art');
+  if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const observer = new IntersectionObserver(([entry]) => {
+    art.classList.toggle('is-sparking', entry.intersectionRatio >= .5);
+  }, { threshold: .5 });
+  observer.observe(art);
+}
+
 initSiteHeader();
 initServiceChapters();
+initContactQr();

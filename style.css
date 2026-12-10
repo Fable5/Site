@@ -1433,6 +1433,62 @@ html.price-details-returning { scroll-snap-type: none; }
   .contact-links dt:has(+ dd a:hover) { scale: 1.1; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .contact-links dt::before,
+  .contact-links dt::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    animation: var(--contact-spark-animation, none) 6s ease-out
+      var(--spark-delay, 0s) infinite;
+  }
+
+  .contact-links dt::before {
+    width: 8px;
+    --spark-start: -9px -7px;
+    --spark-travel: -29px -22px;
+    --spark-next-start: 7px -9px;
+    --spark-next-travel: 16px -29px;
+    --spark-opacity: .68;
+  }
+
+  .contact-links dt::after {
+    width: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    --spark-start: 7px 9px;
+    --spark-travel: 21px 17px;
+    --spark-next-start: -9px 7px;
+    --spark-next-travel: -25px 21px;
+    --spark-delay: -1.5s;
+  }
+
+  .contact-links dt:has(+ dd a:focus-visible) {
+    --contact-spark-animation: contact-icon-spark-drift;
+  }
+
+  @media (hover: hover) {
+    .contact-links dt:is(:hover, :has(+ dd a:hover)) {
+      --contact-spark-animation: contact-icon-spark-drift;
+    }
+  }
+}
+
+@keyframes contact-icon-spark-drift {
+  from { opacity: 0; translate: var(--spark-start); scale: .8; }
+  7%, 11%, 57%, 61% {
+    opacity: var(--spark-opacity, .52);
+    animation-timing-function: linear;
+  }
+  37% { opacity: 0; translate: var(--spark-travel); scale: .45; }
+  50% { opacity: 0; translate: var(--spark-next-start); scale: .8; }
+  87%, to { opacity: 0; translate: var(--spark-next-travel); scale: .45; }
+}
+
 .contact-qr {
   margin: 0;
   color: var(--muted-on-dark);
@@ -1440,14 +1496,112 @@ html.price-details-returning { scroll-snap-type: none; }
   text-align: center;
 }
 
+.contact-qr-art {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 8px;
+}
+
 .contact-qr img {
   width: clamp(132px, 11vw, 176px);
   height: auto;
-  margin: 0 auto 8px;
   border-radius: 8px;
   box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 26%, transparent),
     0 0 50px color-mix(in srgb, var(--accent) 13%, transparent);
   color-scheme: only light;
+}
+
+.contact-qr-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.contact-qr-spark {
+  position: absolute;
+  width: 3px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.contact-qr-spark-star {
+  width: var(--spark-size, 12px);
+  border-radius: 0;
+  --spark-opacity: .74;
+}
+
+.contact-links dt::before,
+.contact-qr-spark-star {
+  background: #ff9d64;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%,
+    50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.contact-qr-spark:nth-child(1) {
+  inset: 8% auto auto 19%;
+  --spark-travel: -22px -29px;
+  --spark-delay: -1s;
+}
+
+.contact-qr-spark:nth-child(2) {
+  inset: 23% auto auto 94%;
+  --spark-travel: 29px -16px;
+  --spark-delay: -4s;
+  --spark-size: 9px;
+}
+
+.contact-qr-spark:nth-child(3) {
+  inset: 72% auto auto 5%;
+  --spark-travel: -28px 16px;
+  --spark-delay: -7s;
+  --spark-size: 10px;
+}
+
+.contact-qr-spark:nth-child(4) {
+  inset: 6% auto auto 59%;
+  --spark-travel: 11px -25px;
+  --spark-delay: 0s;
+}
+
+.contact-qr-spark:nth-child(5) {
+  inset: 8% auto auto 88%;
+  --spark-travel: 20px -19px;
+  --spark-delay: -6s;
+}
+
+.contact-qr-spark:nth-child(6) {
+  inset: 80% auto auto 96%;
+  --spark-travel: 25px 13px;
+  --spark-delay: -2s;
+}
+
+.contact-qr-spark:nth-child(7) {
+  inset: 42% auto auto 3%;
+  --spark-travel: -23px -6px;
+  --spark-delay: -5s;
+}
+
+.contact-qr-spark:nth-child(8) {
+  inset: 92% auto auto 94%;
+  --spark-travel: 23px 19px;
+  --spark-delay: -3s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-qr-art.is-sparking .contact-qr-spark {
+    animation: contact-spark-drift 8s cubic-bezier(.23, .62, .43, 1) var(--spark-delay) infinite;
+  }
+}
+
+@keyframes contact-spark-drift {
+  from { opacity: 0; translate: 0 0; scale: .8; }
+  8.4%, 14.4% { opacity: var(--spark-opacity, .52); }
+  36%, to { opacity: 0; translate: var(--spark-travel); scale: .45; }
 }
 
 .site-footer {
