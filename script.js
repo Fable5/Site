@@ -554,6 +554,81 @@ function initPriceDetails(section, reduceMotion) {
   return close;
 }
 
+function initContactSparks() {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const turn = 2 * Math.PI;
+
+  document.querySelectorAll('.contact-link-row').forEach(row => {
+    const icon = row.querySelector('dt');
+    const link = row.querySelector('a');
+    if (!icon || !link) return;
+
+    const sparkLayer = document.createElement('span');
+    sparkLayer.className = 'contact-icon-sparks';
+    sparkLayer.setAttribute('aria-hidden', 'true');
+    const sparks = ['contact-icon-spark contact-icon-spark-star', 'contact-icon-spark'].map(className => {
+      const spark = document.createElement('span');
+      spark.className = className;
+      sparkLayer.append(spark);
+      return spark;
+    });
+    icon.append(sparkLayer);
+
+    let angle = Math.random() * turn;
+    let nextSpark = 0;
+    let hovered = false;
+    let timer = null;
+
+    function emit() {
+      const spark = sparks[nextSpark];
+      const opacity = nextSpark === 0 ? .68 : .52;
+      nextSpark = 1 - nextSpark;
+
+      // Keep some angular distance from the last flight, even after re-entering.
+      angle = (angle + (.17 + Math.random() * .66) * turn) % turn;
+      const start = 8 + Math.random() * 6;
+      const end = 30 + Math.random() * 10;
+      const shift = distance => {
+        const x = (Math.cos(angle) * distance).toFixed(1);
+        const y = (Math.sin(angle) * distance).toFixed(1);
+        return 'translate(' + x + 'px, ' + y + 'px)';
+      };
+
+      spark.animate([
+        { transform: shift(start) + ' scale(.8)', opacity: 0 },
+        { offset: .27, transform: shift(22) + ' scale(.8)', opacity },
+        { offset: .38, opacity },
+        { transform: shift(end) + ' scale(.45)', opacity: 0 },
+      ], 2200);
+    }
+
+    function update() {
+      if (!reduceMotion.matches && (hovered || link.matches(':focus-visible'))) {
+        if (timer !== null) return;
+        nextSpark = Math.random() < .5 ? 0 : 1;
+        emit();
+        timer = setInterval(emit, 1450);
+      } else if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+        sparks.forEach(spark => spark.getAnimations().forEach(animation => animation.cancel()));
+      }
+    }
+
+    function updatePointer(event) {
+      if (event.pointerType === 'touch') return;
+      hovered = event.type === 'pointerenter';
+      update();
+    }
+
+    row.addEventListener('pointerenter', updatePointer);
+    row.addEventListener('pointerleave', updatePointer);
+    link.addEventListener('focus', update);
+    link.addEventListener('blur', update);
+    reduceMotion.addEventListener('change', update);
+  });
+}
+
 function initContactQr() {
   const art = document.querySelector('.contact-qr-art');
   if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -566,4 +641,5 @@ function initContactQr() {
 
 initSiteHeader();
 initServiceChapters();
+initContactSparks();
 initContactQr();

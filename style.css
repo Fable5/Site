@@ -1383,16 +1383,24 @@ html.price-details-returning { scroll-snap-type: none; }
 .contact-links {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
   column-gap: clamp(14px, 2.5vw, 32px);
   margin: 0;
   font-size: clamp(1rem, 1.35vw, 1.18rem);
 }
 
-.contact-links dt {
-  position: relative;
+.contact-link-row {
   display: grid;
-  width: 34px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.contact-links dt {
+  --contact-icon-size: 34px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: var(--contact-icon-size);
   aspect-ratio: 1;
   place-items: center;
   border: 1px solid rgb(255 176 130 / 28%);
@@ -1417,76 +1425,20 @@ html.price-details-returning { scroll-snap-type: none; }
   transition: scale 200ms ease, color 180ms ease, text-decoration-color 180ms ease;
 }
 
-.contact-links a:is(:hover, :focus-visible) {
+.contact-link-row:is(:hover, :has(a:focus-visible)) a {
   color: var(--accent);
   text-decoration-color: currentColor;
 }
 
-.contact-links dt:has(+ dd a:is(:hover, :focus-visible)) {
+.contact-link-row:is(:hover, :has(a:focus-visible)) dt {
   border-color: rgb(255 176 130 / 62%);
   background-color: rgb(223 105 41 / 22%);
   box-shadow: 0 0 16px rgb(223 105 41 / 30%);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .contact-links a:hover { scale: 1.05; }
-  .contact-links dt:has(+ dd a:hover) { scale: 1.1; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .contact-links dt::before,
-  .contact-links dt::after {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    opacity: 0;
-    animation: var(--contact-spark-animation, none) 6s ease-out
-      var(--spark-delay, 0s) infinite;
-  }
-
-  .contact-links dt::before {
-    width: 8px;
-    --spark-start: -9px -7px;
-    --spark-travel: -29px -22px;
-    --spark-next-start: 7px -9px;
-    --spark-next-travel: 16px -29px;
-    --spark-opacity: .68;
-  }
-
-  .contact-links dt::after {
-    width: 3px;
-    border-radius: 50%;
-    background: var(--accent);
-    --spark-start: 7px 9px;
-    --spark-travel: 21px 17px;
-    --spark-next-start: -9px 7px;
-    --spark-next-travel: -25px 21px;
-    --spark-delay: -1.5s;
-  }
-
-  .contact-links dt:has(+ dd a:focus-visible) {
-    --contact-spark-animation: contact-icon-spark-drift;
-  }
-
-  @media (hover: hover) {
-    .contact-links dt:is(:hover, :has(+ dd a:hover)) {
-      --contact-spark-animation: contact-icon-spark-drift;
-    }
-  }
-}
-
-@keyframes contact-icon-spark-drift {
-  from { opacity: 0; translate: var(--spark-start); scale: .8; }
-  7%, 11%, 57%, 61% {
-    opacity: var(--spark-opacity, .52);
-    animation-timing-function: linear;
-  }
-  37% { opacity: 0; translate: var(--spark-travel); scale: .45; }
-  50% { opacity: 0; translate: var(--spark-next-start); scale: .8; }
-  87%, to { opacity: 0; translate: var(--spark-next-travel); scale: .45; }
+  .contact-link-row:hover a { scale: 1.05; }
+  .contact-link-row:hover dt { scale: 1.1; }
 }
 
 .contact-qr {
@@ -1520,6 +1472,23 @@ html.price-details-returning { scroll-snap-type: none; }
   pointer-events: none;
 }
 
+.contact-icon-sparks {
+  --contact-icon-radius: calc(var(--contact-icon-size) / 2);
+  position: absolute;
+  inset: -100%;
+  z-index: -1;
+  pointer-events: none;
+  /* Occlude sparks inside the translucent badge. */
+  mask-image: radial-gradient(circle, transparent calc(var(--contact-icon-radius) - .5px),
+    #000 calc(var(--contact-icon-radius) + .5px));
+}
+
+.contact-icon-spark {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+
+.contact-icon-spark,
 .contact-qr-spark {
   position: absolute;
   width: 3px;
@@ -1535,7 +1504,12 @@ html.price-details-returning { scroll-snap-type: none; }
   --spark-opacity: .74;
 }
 
-.contact-links dt::before,
+.contact-icon-spark-star {
+  width: 8px;
+  border-radius: 0;
+}
+
+.contact-icon-spark-star,
 .contact-qr-spark-star {
   background: #ff9d64;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%,
