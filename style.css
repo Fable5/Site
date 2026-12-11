@@ -1,7 +1,28 @@
 @font-face {
+  font-family: Oswald;
+  src: url("assets/fonts/oswald-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Caveat;
+  src: url("assets/fonts/caveat-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Inter Tight";
   src: url("assets/fonts/inter-tight.woff2") format("woff2");
   font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Ambidexter;
+  src: url("assets/fonts/ambidexter.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -103,6 +124,7 @@ img { display: block; max-width: 100%; }
   visibility: visible;
 }
 
+.site-top[inert],
 .site-top.is-scroll-hidden:not(:has(:focus-visible)) { translate: 0 -100%; }
 
 .wordmark {
@@ -212,22 +234,13 @@ img { display: block; max-width: 100%; }
   font-family: Bahnschrift, "Segoe UI", Arial, sans-serif;
 }
 
-.hero-copy-title,
-.services,
 .price-details,
 .price-item-flights,
 .work-process,
-.contact,
-.site-footer { font-family: var(--font-sans); }
+.contact { font-family: var(--font-sans); }
 
-.hero-copy-title,
-.chapter-copy h2,
-.price-details-content h2,
-.work-process h2,
-.contact-copy h2 {
-  font-weight: 900;
-  letter-spacing: -.03em;
-  text-transform: uppercase;
+:is(.services, .price-details, .work-process, .contact) :is(h2, h3) {
+  font-family: Oswald, Impact, "Arial Narrow", sans-serif;
 }
 
 .hero-copy-title {
@@ -236,8 +249,9 @@ img { display: block; max-width: 100%; }
   max-width: 100%;
   flex-direction: column;
   align-items: flex-start;
-  font-size: max(1.7rem, 11.4cqi);
-  line-height: .95;
+  font: 700 clamp(1.7rem, 14cqi, 4.65rem) / .95 Oswald, Impact, "Arial Narrow", sans-serif;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
@@ -250,8 +264,20 @@ img { display: block; max-width: 100%; }
   letter-spacing: .16em;
 }
 
+.hero-copy-accent {
+  align-self: flex-end;
+  margin-block-start: -.13em;
+  margin-inline-end: .1em;
+  color: var(--accent);
+  font: 700 .88em / .92 Caveat, "Segoe Print", cursive;
+  letter-spacing: -.02em;
+  text-transform: none;
+  text-shadow: 0 .035em .075em var(--ink);
+  transform: rotate(-6deg);
+}
+
 .hero-copy-description {
-  max-width: 32ch;
+  max-width: 37ch;
   margin-top: clamp(15px, 1.6vw, 24px);
   color: var(--muted-on-dark);
   font-size: clamp(1rem, 1.4vw, 1.17rem);
@@ -433,6 +459,7 @@ img { display: block; max-width: 100%; }
   overflow: clip;
   background-color: var(--ink);
   color: var(--paper);
+  font-family: Bahnschrift, "Segoe UI", Arial, sans-serif;
 }
 
 .service-stars, .service-star-set, .service-star-trails {
@@ -619,7 +646,7 @@ img { display: block; max-width: 100%; }
   overflow-wrap: anywhere;
   font-family: inherit;
   font-size: clamp(.78rem, 1.35vw, clamp(.95rem, 1.06vw, 1.18rem));
-  font-weight: 750;
+  font-weight: 650;
   transition: color 160ms ease;
 }
 
@@ -774,7 +801,10 @@ img { display: block; max-width: 100%; }
   margin-bottom: clamp(13px, 1.2vw, 18px);
   color: var(--paper);
   font-size: clamp(1.95rem, 20cqi, 8rem);
+  font-weight: 900;
   line-height: 1.02;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
@@ -832,9 +862,15 @@ img { display: block; max-width: 100%; }
 
   .chapter-copy { grid-area: description; }
   .chapter-gallery-window { grid-area: gallery; }
-  .chapter-price { grid-area: price; }
-  .chapter-copy, .chapter-price { align-self: start; }
-  .chapter-price-row { translate: clamp(-16px, -1vw, -8px); }
+  .chapter-price {
+    grid-area: price;
+    justify-self: end;
+  }
+  .chapter-copy, .chapter-price {
+    align-self: start;
+    /* Match the homepage text column share (.94 / 3.93) within the current tracks (1 / 3.74). */
+    max-width: calc(100% * (.94 / 3.93) * 3.74);
+  }
   .chapter-gallery { max-height: max(260px, 68vh); }
 }
 
@@ -875,7 +911,6 @@ img { display: block; max-width: 100%; }
 .chapter-card figcaption {
   color: var(--paper);
   font-size: clamp(.73rem, 1.25vw, clamp(.98rem, 1.08vw, 1.4rem));
-  font-weight: 600;
   line-height: 1.24;
   text-wrap: balance;
 }
@@ -883,29 +918,27 @@ img { display: block; max-width: 100%; }
 .chapter-price {
   container-type: inline-size;
   width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 42%);
 }
 
 .chapter-price-row {
   display: grid;
-  width: fit-content;
-  max-width: 100%;
   justify-items: start;
-  margin-inline-start: auto;
+  gap: 8px;
 }
 
 .chapter-price-label {
-  margin-bottom: clamp(8px, .85vw, 14px);
+  margin-bottom: 6px;
   color: var(--accent);
-  font-size: clamp(1rem, 1.35vw, 1.55rem);
-  font-weight: 550;
+  font-size: clamp(.86rem, .96vw, 1.15rem);
 }
 
 .chapter-price-amount {
   color: var(--paper);
-  font-size: clamp(1.65rem, min(20cqi, 3.8vw), 5.25rem);
-  font-weight: 850;
+  font-size: clamp(1.25rem, min(14cqi, 2.4vw), 3.5rem);
+  font-weight: 680;
   font-variant-numeric: tabular-nums;
-  line-height: 1.08;
   letter-spacing: -.05em;
   white-space: nowrap;
 }
@@ -953,60 +986,24 @@ img { display: block; max-width: 100%; }
 }
 
 .price-details-trigger {
+  justify-self: end;
   min-height: 44px;
   min-width: 0;
   max-width: 100%;
-  margin-block-start: clamp(10px, 1vw, 18px);
   padding: 0;
   border: 0;
   background: transparent;
-  color-scheme: only dark;
   color: var(--accent);
   cursor: pointer;
-  font: 750 clamp(.95rem, 10.1cqi, 1.85rem) / 1.15 var(--font-sans);
+  font: 700 clamp(1.25rem, 11cqi, 1.8rem) / 1.12 Caveat, "Segoe Print", cursive;
   text-align: left;
+  text-underline-offset: .15em;
+  rotate: -22deg;
+  translate: 0 clamp(-2.2rem, calc(3rem - 23cqi), -.25rem);
 }
 
-.price-details-label {
-  position: relative;
-  display: block;
-  padding-block-end: .49em;
-}
-
-.price-details-label::before,
-.price-details-label::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  height: .45em;
-  pointer-events: none;
-  background: var(--paper);
-  clip-path: polygon(0 53%, 2% 29%, 1% 17%, 9% 12%, 17% 20%, 31% 9%,
-    39% 16%, 51% 4%, 63% 14%, 77% 7%, 89% 19%, 98% 17%, 96% 28%,
-    100% 36%, 97% 48%, 99% 61%, 93% 77%, 84% 73%, 73% 87%, 64% 79%,
-    52% 92%, 41% 83%, 29% 92%, 17% 82%, 8% 93%, 2% 84%, 4% 70%, 0 73%);
-}
-
-.price-details-label::after {
-  inset-block-end: -.07em;
-  height: .17em;
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 420ms cubic-bezier(.22, .61, .36, 1), opacity 200ms ease;
-}
-
-.price-details-trigger:is(:focus-visible, :active, [aria-expanded="true"]) .price-details-label::after {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
-@media (hover: hover) {
-  .price-details-trigger:hover .price-details-label::after {
-    opacity: 1;
-    transform: scaleX(1);
-  }
+.price-details-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  text-decoration: underline;
 }
 
 html.price-details-returning { scroll-snap-type: none; }
@@ -1050,20 +1047,25 @@ html.price-details-returning { scroll-snap-type: none; }
 .price-details-content {
   position: relative;
   z-index: 1;
+  font-family: Ambidexter, "Inter Tight", "Segoe UI", serif;
 }
 
 .price-details-service {
   margin-bottom: 11px;
   color: var(--accent);
   font-size: clamp(.93rem, 1.3vw, 1.15rem);
-  font-weight: 700;
-  letter-spacing: .12em;
+  font-weight: 400;
+  letter-spacing: .07em;
   text-transform: uppercase;
 }
 
 .price-details-content h2 {
   font-size: clamp(1.95rem, 5.4vw, 4.65rem);
+  font-weight: 400;
   line-height: 1.06;
+  letter-spacing: .025em;
+  word-spacing: .075em;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -1139,7 +1141,7 @@ html.price-details-returning { scroll-snap-type: none; }
 .price-details-list li,
 .price-flight-label {
   color: var(--paper);
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.22;
   text-shadow: 0 1px 5px #090503, 0 0 13px #090503;
   text-align: center;
@@ -1195,7 +1197,7 @@ html.price-details-returning { scroll-snap-type: none; }
   justify-content: center;
   gap: 12px;
   padding: 6px 7px 6px 18px;
-  font: 750 1.125rem var(--font-sans);
+  font: 400 1.125rem Ambidexter, "Inter Tight", "Segoe UI", serif;
 }
 
 .price-details-close > span {
@@ -1207,12 +1209,14 @@ html.price-details-returning { scroll-snap-type: none; }
   border-radius: 50%;
   background: rgb(223 105 41 / 17%);
   color: #ffd1aa;
-  font: 650 1.02rem / 1 var(--font-sans);
+  font: 650 1.02rem / 1 "Inter Tight", "Segoe UI", sans-serif;
   transition: translate 200ms ease;
 }
 
 .work-process, .contact {
   background: radial-gradient(ellipse at 38% 45%, rgb(223 105 41 / 9%), transparent 62%), var(--ink);
+  scroll-margin-top: var(--anchor-gap);
+  scroll-snap-align: start;
 }
 
 .work-process {
@@ -1243,7 +1247,9 @@ html.price-details-returning { scroll-snap-type: none; }
 .work-process h2 {
   color: var(--accent);
   font-size: clamp(2.4rem, 6.2vw, 6.5rem);
+  font-weight: 900;
   line-height: 1.02;
+  letter-spacing: -.015em;
 }
 
 .work-constellation {
@@ -1335,7 +1341,6 @@ html.price-details-returning { scroll-snap-type: none; }
 .contact {
   overflow: clip;
   padding-block: clamp(36px, 5vw, 76px) clamp(56px, 8vw, 118px);
-  scroll-margin-top: var(--anchor-gap);
 }
 
 .contact-layout {
@@ -1348,7 +1353,10 @@ html.price-details-returning { scroll-snap-type: none; }
 
 .contact-copy h2 {
   font-size: clamp(2.6rem, 7.3vw, 7.5rem);
+  font-weight: 700;
   line-height: .96;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -1620,6 +1628,7 @@ html.price-details-returning { scroll-snap-type: none; }
 
   .hero-stage { grid-template-columns: minmax(0, 1fr); }
   .hero-art { grid-row: 1; }
+  .hero-copy-title { font-size: clamp(1.7rem, 13cqi, 3.75rem); }
   .hero.has-hero-animation { --hero-viewport: max(580px, 100svh); }
   .has-hero-animation .hero-copy {
     width: min(100%, 31rem);
@@ -1657,11 +1666,13 @@ html.price-details-returning { scroll-snap-type: none; }
   .chapter-copy h2 { font-size: clamp(2.2rem, 18cqi, 4.7rem); }
   .chapter-price {
     justify-self: end;
-    width: min(100%, 320px);
-    padding-top: 16px;
+    width: min(100%, 246px);
   }
-  .chapter-price-row { margin-inline-start: 0; }
-  .chapter-price-amount { font-size: clamp(2.2rem, 19cqi, 3.4rem); }
+  .chapter-price-amount { font-size: 1.95rem; }
+  .price-details-trigger {
+    rotate: -13deg;
+    translate: 0 -.22em;
+  }
 
   [data-stars="site"] .service-star:nth-child(1) { --star-x: 16%; --star-y: 17%; }
   [data-stars="site"] .service-star:nth-child(2) { --star-x: 88%; --star-y: 22%; }
@@ -1700,7 +1711,6 @@ html.price-details-returning { scroll-snap-type: none; }
 @media (max-width: 680px) {
   .site-nav {
     column-gap: clamp(10px, 3.2vw, 22px);
-    font-size: .86rem;
   }
 
   .price-details-orbit {
@@ -1742,7 +1752,6 @@ html.price-details-returning { scroll-snap-type: none; }
   .service-tabs button, .service-tab-glow, .service-arrow { transition: none; }
   .service-arrow:is(:hover, :active) { scale: 1; }
   .price-details-close,
-  .price-details-label::after,
   .price-details-close > span { transition: none; }
   .price-details-close:is(:hover, :active),
   .price-details-close:hover > span { translate: none; scale: 1; }
