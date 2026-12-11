@@ -303,212 +303,133 @@ function initServiceChapters() {
   new ResizeObserver(positionTabIndicator).observe(list);
 }
 
+function createPriceDriftPath() {
+  const turn = 2 * Math.PI;
+  const phase = Math.random() * turn;
+  const tilt = Math.random() * turn;
+  const tiltCos = Math.cos(tilt);
+  const tiltSin = Math.sin(tilt);
+  const amplitudeX = .016 + Math.random() * .007;
+  const amplitudeY = .019 + Math.random() * .008;
+  const startX = Math.cos(phase);
+  const startY = Math.sin(phase);
+  const steps = 72;
+
+  const offsets = Array.from({ length: steps + 1 }, (_, step) => {
+    const angle = phase + turn * step / steps;
+    const x = Math.cos(angle) - startX;
+    const y = .68 * (Math.sin(angle) - startY);
+    return [
+      amplitudeX * (x * tiltCos - y * tiltSin),
+      amplitudeY * (x * tiltSin + y * tiltCos),
+    ];
+  });
+
+  return { offsets, duration: 10000 + Math.random() * 6500 };
+}
+
 function initPriceDetails(section, reduceMotion) {
   const details = document.querySelector('#price-details');
   const title = details.querySelector('#price-details-title');
-  const hole = details.querySelector('.price-black-hole');
-  const video = hole.querySelector('.price-black-hole-video');
   const service = details.querySelector('.price-details-service');
   const list = details.querySelector('.price-details-list');
-  const flightLayer = document.querySelector('.price-item-flights');
-  const background = details.querySelector('.price-vortex');
-  const vortex = initPriceVortex(background, hole, reduceMotion);
+  const map = details.querySelector('.price-map');
+  const stars = [...map.querySelectorAll('.price-map-node, .price-map-speck')].map(point => ({
+    point,
+    line: point.closest('.price-map-branch')?.querySelector('.price-map-line'),
+  }));
+  const core = map.querySelector('.price-map-core');
   const page = document.documentElement;
-  const labelOrigin = 'var(--item-center) var(--item-origin) scale(.5)';
-  const orbit = hole.parentElement;
-  const formationDuration = 740;
-  const itemFlightDuration = 1600;
-  const loopStart = 1.5;
-  const canPlayVideo = Boolean(video.canPlayType('video/mp4; codecs="avc1.64002a"') ||
-    video.canPlayType('video/webm; codecs="vp9"'));
-  const preloadObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    preloadVideo();
-    preloadObserver.disconnect();
-  }, { rootMargin: '320px 0px' });
-  const revealObserver = new IntersectionObserver(([entry]) => {
-    orbitVisible = entry.isIntersecting;
-    if (details.hasAttribute('data-awaiting-reveal')) {
-      if (entry.intersectionRatio >= .2 && !cancelVideoStart) playReveal();
-    } else if (hole.hasAttribute('data-video')) {
-      if (orbitVisible) resumeVideo();
-      else video.pause();
-    }
-  }, { threshold: [0, .2], rootMargin: '0px 0px -44px' });
   let trigger;
-  let animations = [];
-  let cancelVideoStart;
-  let cancelFlights;
-  let vortexDelay;
-  let orbitVisible = false;
-  let frame = 0;
-  let closing = false;
+  let returnFrame = 0;
+  let mapVisible = false;
+  let drifts = [];
+  let driftPaths;
+  let driftSize;
 
-  function stopMotion() {
-    revealObserver.unobserve(orbit);
-    delete details.dataset.awaitingReveal;
-    cancelVideoStart?.();
-    cancelVideoStart = null;
-    for (const animation of animations) animation.cancel();
-    animations = [];
-    cancelFlights?.();
-    cancelFlights = null;
-    clearTimeout(vortexDelay);
-    cancelAnimationFrame(frame);
-    frame = 0;
-    page.classList.remove('price-details-returning');
-  }
-
-  function showStill() {
-    video.pause();
-    delete hole.dataset.video;
-    delete hole.dataset.matte;
-  }
-
-  function resumeVideo() {
-    if (video.ended) video.currentTime = loopStart;
-    video.play().catch(() => {
-      if (orbitVisible && !closing) showStill();
-    });
-  }
-
-  function preloadVideo() {
-    if (canPlayVideo && !reduceMotion.matches) video.preload = 'auto';
-  }
-
-  function videoHasTransparency() {
-    // The top-left pixel is transparent throughout the clip.
-    const probe = document.createElement('canvas');
-    probe.width = probe.height = 1;
-    const context = probe.getContext('2d');
-    if (!context) return false;
-    try {
-      context.drawImage(video, 0, 0, 1, 1, 0, 0, 1, 1);
-      return context.getImageData(0, 0, 1, 1).data[3] < 16;
-    } catch (error) {
-      // Local file previews can play the video even when pixel reads are blocked.
-      return error.name === 'SecurityError' && location.protocol === 'file:';
+  const revealObserver = new IntersectionObserver(([entry]) => {
+    if (!trigger || returnFrame) return;
+    mapVisible = entry.isIntersecting;
+    if (!mapVisible) {
+      drifts.forEach(drift => drift.pause());
+      return;
     }
-  }
+    details.classList.add('is-presenting');
+    resumeDrift();
+  }, { threshold: .12 });
 
-  function startReveal(hasVideo) {
-    delete details.dataset.awaitingReveal;
-    if (hasVideo) {
-      hole.dataset.video = '';
-      hole.toggleAttribute('data-matte', video.currentSrc.endsWith('.mp4'));
-      if (!orbitVisible) video.pause();
-      vortexDelay = setTimeout(() => vortex?.start(), formationDuration);
-    } else {
-      showStill();
-      vortex?.start();
-    }
+  function resumeDrift() {
     if (reduceMotion.matches) return;
-
-    if (!hasVideo) {
-      animations.push(hole.querySelector('.price-black-hole-fallback').animate([
-        { opacity: 0, transform: 'scale(.25)', filter: 'brightness(.9)' },
-        { opacity: .82, transform: 'scale(.72)', filter: 'brightness(1.15)', offset: .43 },
-        { opacity: 1, transform: 'scale(1)', filter: 'brightness(1)' }
-      ], { duration: formationDuration, easing: 'cubic-bezier(.28, .1, .24, 1)' }));
-    }
-
-    cancelFlights = animatePriceItems(list, flightLayer, hole, itemFlightDuration);
-  }
-
-  function playReveal() {
-    if (reduceMotion.matches || !canPlayVideo) {
-      startReveal(false);
+    const { width, height } = map.getBoundingClientRect();
+    if (!width || !height) return;
+    if (driftSize?.width === width && driftSize.height === height) {
+      drifts.forEach(drift => drift.play());
       return;
     }
 
-    if (video.currentTime > 0) video.currentTime = 0;
-    let waiting = true;
-    const finish = played => {
-      if (!waiting) return;
-      waiting = false;
-      clearTimeout(timer);
-      cancelVideoStart = null;
-      startReveal(played);
-    };
-    const timer = setTimeout(() => finish(false), 900);
-    cancelVideoStart = () => {
-      waiting = false;
-      clearTimeout(timer);
-      video.pause();
-    };
-    video.play().then(() => {
-      if (waiting) finish(video.currentSrc.endsWith('.mp4') || videoHasTransparency());
-    }, () => finish(false));
-  }
+    const elapsed = drifts[0]?.currentTime ?? 0;
+    drifts.forEach(drift => drift.cancel());
+    driftSize = { width, height };
+    driftPaths ??= stars.map(createPriceDriftPath);
 
-  function expandHole() {
-    stopMotion();
-    showStill();
-    if (reduceMotion.matches) {
-      startReveal(false);
-      return;
-    }
-    preloadVideo();
-    details.dataset.awaitingReveal = '';
-    revealObserver.observe(orbit);
-  }
+    const coreStyle = getComputedStyle(core);
+    const centerX = parseFloat(coreStyle.left);
+    const centerY = parseFloat(coreStyle.top);
 
-  function collapseHole() {
-    if (reduceMotion.matches || details.hasAttribute('data-awaiting-reveal')) {
-      section.scrollIntoView({ block: 'start', behavior: 'instant' });
-      finishClosing();
-      return;
-    }
+    // Sample the same path for each point and its line, then animate transforms only.
+    drifts = stars.flatMap(({ point, line }, index) => {
+      const { offsets, duration } = driftPaths[index];
+      const samples = offsets.map(([x, y]) => [x * width, y * height]);
+      const timing = { duration, iterations: Infinity };
+      const pointFrames = samples.map(([x, y]) => ({ transform: `translate3d(${x}px, ${y}px, 0)` }));
+      if (!line) return [point.animate(pointFrames, timing)];
 
-    const elements = [hole, ...list.children];
-    const currentFrames = elements.map(element => {
-      const { opacity, transform } = getComputedStyle(element);
-      return { opacity, transform };
+      const pointStyle = getComputedStyle(point);
+      const baseX = parseFloat(pointStyle.left) - centerX;
+      const baseY = parseFloat(pointStyle.top) - centerY;
+      const baseLength = parseFloat(getComputedStyle(line).width);
+      const lineFrames = samples.map(([x, y]) => {
+        const dx = baseX + x;
+        const dy = baseY + y;
+        const angle = Math.atan2(dy, dx);
+        const stretch = Math.hypot(dx, dy) / baseLength;
+        return { transform: `rotate(${angle}rad) scaleX(${stretch})` };
+      });
+      return [point.animate(pointFrames, timing), line.animate(lineFrames, timing)];
     });
-    stopMotion();
 
-    const duration = 710;
-    animations = elements.map((element, index) => element.animate([
-      currentFrames[index],
-      { opacity: 0, transform: element === hole ? 'scale(.035)' : labelOrigin }
-    ], {
-      duration: element === hole ? duration : 410,
-      easing: 'cubic-bezier(.5, 0, .65, 1)',
-      fill: 'forwards'
-    }));
-    animations.push(background.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration, easing: 'ease-out', fill: 'forwards'
-    }));
+    const startTime = document.timeline.currentTime - elapsed;
+    drifts.forEach(drift => { drift.startTime = startTime; });
+  }
 
-    const startScroll = window.scrollY;
-    const scrollDistance = section.getBoundingClientRect().top;
-    const startTime = performance.now();
-    page.classList.add('price-details-returning');
+  function stopDrift() {
+    drifts.forEach(drift => drift.cancel());
+    drifts = [];
+    driftPaths = undefined;
+    driftSize = undefined;
+  }
 
-    function tick(now) {
-      const time = Math.min(1, Math.max(0, (now - startTime) / duration));
-      const eased = (1 - Math.cos(Math.PI * time)) / 2;
-      window.scrollTo({ top: startScroll + scrollDistance * eased, behavior: 'instant' });
-
-      if (time < 1) frame = requestAnimationFrame(tick);
-      else finishClosing();
-    }
-    frame = requestAnimationFrame(tick);
+  function resetPresentation() {
+    revealObserver.unobserve(map);
+    mapVisible = false;
+    stopDrift();
+    details.classList.remove('is-presenting', 'is-returning');
+    page.classList.remove('price-details-returning');
+    cancelAnimationFrame(returnFrame);
+    returnFrame = 0;
   }
 
   function hide() {
     trigger.setAttribute('aria-expanded', 'false');
-    trigger = null;
-    closing = false;
     details.hidden = true;
-    showStill();
-    vortex?.stop();
-    stopMotion();
+    trigger = null;
+    resetPresentation();
   }
 
-  function finishClosing() {
+  function finishReturn() {
     const button = trigger;
     hide();
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
     button.focus({ preventScroll: true });
   }
 
@@ -518,10 +439,29 @@ function initPriceDetails(section, reduceMotion) {
       hide();
       return;
     }
-    if (closing) return;
+    if (returnFrame) return;
+    if (reduceMotion.matches) {
+      finishReturn();
+      return;
+    }
 
-    closing = true;
-    collapseHole();
+    revealObserver.unobserve(map);
+    drifts.forEach(drift => drift.pause());
+    details.classList.add('is-returning');
+    page.classList.add('price-details-returning');
+    const startScroll = window.scrollY;
+    const distance = section.getBoundingClientRect().top;
+    const startTime = performance.now();
+
+    function returnToServices(now) {
+      const progress = Math.min(1, (now - startTime) / 480);
+      const eased = .5 - Math.cos(Math.PI * progress) / 2;
+      window.scrollTo({ top: startScroll + distance * eased, behavior: 'instant' });
+      if (progress === 1) finishReturn();
+      else returnFrame = requestAnimationFrame(returnToServices);
+    }
+
+    returnFrame = requestAnimationFrame(returnToServices);
   }
 
   for (const button of section.querySelectorAll('.price-details-trigger')) {
@@ -529,44 +469,38 @@ function initPriceDetails(section, reduceMotion) {
     const items = chapter.querySelector('.price-details-items');
 
     button.addEventListener('click', () => {
-      if (trigger === button && !closing) {
+      if (trigger === button && !returnFrame) {
         close(true);
         return;
       }
 
-      if (trigger !== button) close();
-      closing = false;
+      if (trigger && trigger !== button) hide();
+      resetPresentation();
       trigger = button;
-      trigger.setAttribute('aria-expanded', 'true');
-      details.dataset.chapter = section.dataset.chapter;
+      button.setAttribute('aria-expanded', 'true');
+      details.dataset.chapter = chapter.id.slice('chapter-'.length);
       service.textContent = chapter.querySelector('h2').textContent.trim();
       list.replaceChildren(items.content.cloneNode(true));
       details.hidden = false;
+      revealObserver.observe(map);
       title.focus({ preventScroll: true });
-      expandHole();
       details.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
     });
   }
 
   details.querySelector('.price-details-close').addEventListener('click', () => close(true));
-  preloadObserver.observe(section);
   details.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') close(true);
   });
-  video.addEventListener('ended', () => {
-    if (orbitVisible && !closing && hole.hasAttribute('data-video')) resumeVideo();
-  });
-  video.addEventListener('error', showStill);
   reduceMotion.addEventListener('change', (event) => {
-    if (!event.matches || !trigger) return;
-
-    showStill();
-    if (closing) collapseHole();
-    else {
-      stopMotion();
-      startReveal(false);
-    }
+    if (event.matches) {
+      if (returnFrame) finishReturn();
+      else stopDrift();
+    } else if (mapVisible && !returnFrame) resumeDrift();
   });
+  new ResizeObserver(() => {
+    if (mapVisible && !returnFrame) resumeDrift();
+  }).observe(map);
   return close;
 }
 
