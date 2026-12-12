@@ -333,6 +333,8 @@ function initPriceDetails(section, reduceMotion) {
   const title = details.querySelector('#price-details-title');
   const service = details.querySelector('.price-details-service');
   const list = details.querySelector('.price-details-list');
+  const triggers = section.querySelectorAll('.price-details-trigger');
+  const closeButton = details.querySelector('.price-details-close');
   const map = details.querySelector('.price-map');
   const stars = [...map.querySelectorAll('.price-map-node, .price-map-speck')].map(point => ({
     point,
@@ -464,7 +466,19 @@ function initPriceDetails(section, reduceMotion) {
     returnFrame = requestAnimationFrame(returnToServices);
   }
 
-  for (const button of section.querySelectorAll('.price-details-trigger')) {
+  for (const button of [...triggers, closeButton]) {
+    function updatePress(event) {
+      if (event.isPrimary && event.pointerType !== 'mouse') {
+        button.toggleAttribute('data-pressing', event.type === 'pointerdown');
+      }
+    }
+
+    for (const event of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(event, updatePress);
+    }
+  }
+
+  for (const button of triggers) {
     const chapter = button.closest('.service-chapter');
     const items = chapter.querySelector('.price-details-items');
 
@@ -488,7 +502,7 @@ function initPriceDetails(section, reduceMotion) {
     });
   }
 
-  details.querySelector('.price-details-close').addEventListener('click', () => close(true));
+  closeButton.addEventListener('click', () => close(true));
   details.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') close(true);
   });

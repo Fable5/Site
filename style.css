@@ -964,7 +964,9 @@ img { display: block; max-width: 100%; }
   flex: none;
   width: .9em;
   aspect-ratio: 1;
-  color: #aa7558;
+  color: #815744;
+  color-scheme: only dark;
+  pointer-events: none;
   transition: color 180ms ease, scale 180ms ease, filter 180ms ease;
 }
 
@@ -975,7 +977,8 @@ img { display: block; max-width: 100%; }
     50% 100%, 38% 62%, 0 50%, 38% 38%);
 }
 
-:is(.price-details-trigger, .price-details-close):is(:hover, :focus-visible, [aria-expanded="true"]) .price-details-star {
+:is(.price-details-trigger, .price-details-close):is(:hover, :focus-visible, :active, [data-pressing], [aria-expanded="true"]) .price-details-star,
+.price-details.is-returning .price-details-close .price-details-star {
   color: #ffe1b9;
   scale: 1.15;
   filter: drop-shadow(0 0 .32em rgb(255 146 86 / 80%));
@@ -1016,13 +1019,14 @@ html.price-details-returning { scroll-snap-type: none; }
 
 .price-details-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  grid-template-rows: auto 1fr auto;
   grid-template-areas:
     "map heading"
     "map list"
-    "map close";
-  max-width: 76rem;
-  column-gap: clamp(28px, 6vw, 96px);
+    "close close";
+  max-width: 84rem;
+  column-gap: clamp(24px, 5vw, 80px);
   row-gap: clamp(18px, 2.3vw, 32px);
   align-items: start;
 }
@@ -1061,7 +1065,6 @@ html.price-details-returning { scroll-snap-type: none; }
   container-type: size;
   width: 100%;
   aspect-ratio: 1.28;
-  background: radial-gradient(ellipse at 44% 52%, rgb(223 105 41 / 24%), transparent 62%);
 }
 
 .price-map::before,
@@ -1073,20 +1076,24 @@ html.price-details-returning { scroll-snap-type: none; }
 }
 
 .price-map::before {
+  --map-grid-step: clamp(24px, 7cqw, 46px);
+  --map-bleed: min(var(--pad), clamp(20px, 6cqw, 56px));
   content: "";
-  background-image:
-    linear-gradient(to right, rgb(255 190 150 / 12%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 190 150 / 12%) 1px, transparent 1px);
-  background-size: clamp(23px, 3vw, 38px) clamp(23px, 3vw, 38px);
-  background-position: center;
-  mask-image: radial-gradient(ellipse, #000 32%, transparent 76%);
+  inset: calc(-1 * var(--map-bleed));
+  background:
+    linear-gradient(to right, rgb(255 190 150 / 12%) 1px, transparent 1px)
+      center / var(--map-grid-step) var(--map-grid-step),
+    linear-gradient(to bottom, rgb(255 190 150 / 12%) 1px, transparent 1px)
+      center / var(--map-grid-step) var(--map-grid-step),
+    radial-gradient(ellipse at 44% 52%, rgb(223 105 41 / 24%), transparent 62%);
+  mask-image: radial-gradient(ellipse 50% 50%, #000 32%, transparent);
 }
 
 .price-map-speck {
   position: absolute;
   left: var(--speck-x);
   top: var(--speck-y);
-  width: 3px;
+  width: clamp(3px, .6cqw, 4px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--accent);
@@ -1152,7 +1159,7 @@ html.price-details-returning { scroll-snap-type: none; }
   left: calc(var(--map-x) * 1%);
   top: calc(var(--map-y) * 1%);
   color: var(--map-node-color, #f0ad84);
-  font: 700 clamp(.73rem, 3.5cqw, 1rem) / 1 Oswald, Impact, sans-serif;
+  font: 700 clamp(.8rem, 3.5cqw, 1.15rem) / 1 Oswald, Impact, sans-serif;
   letter-spacing: .08em;
   padding-inline-start: .72rem;
   translate: 0 -50%;
@@ -1165,7 +1172,7 @@ html.price-details-returning { scroll-snap-type: none; }
   left: 0;
   top: 50%;
   translate: -50% -50%;
-  width: 5px;
+  width: clamp(5px, 1cqw, 6px);
   aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--map-point-color, var(--accent));
@@ -1178,10 +1185,10 @@ html.price-details-returning { scroll-snap-type: none; }
   display: grid;
   left: calc(var(--map-center-x) * 1%);
   top: calc(var(--map-center-y) * 1%);
-  width: clamp(44px, 16cqw, 88px);
+  width: clamp(52px, 18cqw, 112px);
   aspect-ratio: 1;
   translate: -50% -50%;
-  filter: drop-shadow(0 0 18px rgb(245 127 64 / 58%));
+  filter: drop-shadow(0 0 clamp(18px, 3cqw, 23px) rgb(245 127 64 / 58%));
 }
 
 .price-map-core::before {
@@ -1287,8 +1294,25 @@ html.price-details-returning { scroll-snap-type: none; }
 
 .price-details-close {
   grid-area: close;
-  justify-self: start;
-  font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+  justify-self: center;
+  justify-content: center;
+  min-width: 10.5rem;
+  min-height: 54px;
+  padding: .55em 1.3em;
+  border: 1px solid rgb(255 185 144 / 30%);
+  border-radius: 999px;
+  background: linear-gradient(rgb(255 190 151 / 5%), transparent), #211710;
+  box-shadow: inset 0 1px rgb(255 223 194 / 7%);
+  color: #e7dcd5;
+  color-scheme: only dark;
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.price-details-close:is(:hover, :focus-visible, :active, [data-pressing]) {
+  border-color: rgb(255 185 144 / 48%);
+  background-color: #2d1d15;
+  box-shadow: inset 0 1px rgb(255 223 194 / 12%);
 }
 
 .work-process, .contact {
@@ -1791,14 +1815,15 @@ html.price-details-returning { scroll-snap-type: none; }
 @media (max-width: 760px) {
   .price-details-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     grid-template-areas: "heading" "map" "list" "close";
     row-gap: 18px;
   }
 
   .price-map {
     justify-self: center;
-    max-width: 34rem;
-    aspect-ratio: 2.2;
+    max-width: 38rem;
+    aspect-ratio: 1.65;
   }
 }
 
@@ -1837,6 +1862,7 @@ html.price-details-returning { scroll-snap-type: none; }
   .site-top, .service-star-set::before, .service-star, .service-star::after, .service-tabs::before,
   .service-tabs button, .service-tab-glow, .service-arrow { transition: none; }
   .service-arrow:is(:hover, :active) { scale: 1; }
+  .price-details-close,
   .price-details-label,
   .price-details-star,
   .price-map-line,
