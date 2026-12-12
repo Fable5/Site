@@ -52,6 +52,18 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+
+  [data-scroll-reveal] > [data-reveal-content] {
+    transition: translate 640ms cubic-bezier(.22, .61, .36, 1), opacity 460ms ease-out;
+  }
+
+  [data-scroll-reveal].is-awaiting-reveal:not(:focus-within) > [data-reveal-content] {
+    translate: 0 clamp(18px, 2.5vw, 36px);
+    opacity: 0;
+  }
+
+  [data-scroll-reveal].is-awaiting-reveal > [data-reveal-content],
+  [data-scroll-reveal]:focus-within > [data-reveal-content] { transition: none; }
 }
 
 body { margin: 0; }

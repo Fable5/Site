@@ -1,5 +1,29 @@
 'use strict';
 
+function initSectionReveals() {
+  if (!('IntersectionObserver' in window)) return;
+
+  function reveal(section) {
+    section.classList.remove('is-awaiting-reveal');
+    observer.unobserve(section);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) reveal(entry.target);
+    }
+  }, { rootMargin: '0px 0px -48px 0px' });
+
+  const initialTarget = window.location.hash.slice(1);
+  for (const section of document.querySelectorAll('[data-scroll-reveal]')) {
+    if (section.id === initialTarget || section.getBoundingClientRect().top < window.innerHeight) continue;
+
+    section.classList.add('is-awaiting-reveal');
+    section.addEventListener('focusin', () => reveal(section), { once: true });
+    observer.observe(section);
+  }
+}
+
 function initSiteHeader() {
   const header = document.querySelector('.site-top');
   if (!header) return;
@@ -603,6 +627,7 @@ function initContactQr() {
   observer.observe(art);
 }
 
+initSectionReveals();
 initSiteHeader();
 initServiceChapters();
 initContactSparks();

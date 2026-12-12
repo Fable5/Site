@@ -6,12 +6,12 @@
   <meta name="description" content="НОДСТАР — веб-студия. Проектируем и собираем сайты для бизнеса.">
   <meta name="theme-color" content="#000000">
   <title>НОДСТАР — веб-студия</title>
-  <link rel="stylesheet" href="style.css?v=soft-price-map-edges">
+  <link rel="stylesheet" href="style.css?v=section-slide">
   <script src="hero-motion.js" defer></script>
   <script src="star-mesh.js" defer></script>
   <script src="hero-stars.js" defer></script>
   <script src="work-constellation.js" defer></script>
-  <script src="script.js?v=price-star-states" defer></script>
+  <script src="script.js?v=section-slide" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -75,7 +75,7 @@
       </div>
     </section>
 
-    <section class="services" id="services" aria-label="Услуги" data-chapter="site">
+    <section class="services" id="services" aria-label="Услуги" data-chapter="site" data-scroll-reveal>
       <div class="service-stars" aria-hidden="true">
         <canvas class="service-star-trails"></canvas>
         <div class="service-star-set" data-stars="site">
@@ -94,7 +94,7 @@
           <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
       </div>
-      <div class="services-layout frame">
+      <div class="services-layout frame" data-reveal-content>
         <div class="service-tabs" role="tablist" aria-label="Направления" hidden>
           <button type="button" role="tab" id="tab-bot" aria-controls="chapter-bot" aria-selected="false" tabindex="-1">
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Тг бот"></span>Тг бот</span>
@@ -303,12 +303,12 @@
       </div>
     </section>
 
-    <section class="work-process" id="how-we-work" aria-labelledby="work-process-title">
-      <div class="work-process-background" aria-hidden="true">
+    <section class="work-process" id="how-we-work" aria-labelledby="work-process-title" data-scroll-reveal>
+      <div class="work-process-background" aria-hidden="true" data-reveal-content>
         <div class="work-process-glow"></div>
       </div>
-      <canvas class="work-constellation-sky" aria-hidden="true" hidden></canvas>
-      <div class="frame">
+      <canvas class="work-constellation-sky" aria-hidden="true" data-reveal-content hidden></canvas>
+      <div class="frame" data-reveal-content>
         <h2 id="work-process-title">Как мы работаем</h2>
 
         <div class="work-constellation">
@@ -339,8 +339,8 @@
       </div>
     </section>
 
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="contact-layout frame">
+    <section class="contact" id="contact" aria-labelledby="contact-title" data-scroll-reveal>
+      <div class="contact-layout frame" data-reveal-content>
         <div class="contact-copy">
           <h2 id="contact-title">Свяжитесь <span>с нами</span></h2>
           <p>Проконсультируем, поможем подобрать подходящую услугу и вы забудете про боль с заявками и прочим.</p>
