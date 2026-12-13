@@ -909,11 +909,11 @@ img { display: block; max-width: 100%; }
 
 .chapter-gallery {
   display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "feature secondary" "feature tertiary";
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.8fr) minmax(0, 1fr);
+  grid-template-areas: "feature feature" "secondary tertiary";
   width: 100%;
-  aspect-ratio: 1.72;
+  aspect-ratio: 1.18;
   gap: clamp(12px, 1.45vw, 34px);
 }
 
@@ -926,14 +926,16 @@ img { display: block; max-width: 100%; }
 }
 
 #chapter-bot .chapter-gallery {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr);
   grid-template-areas: "secondary feature" "tertiary feature";
 }
 
 #chapter-packages .chapter-gallery {
-  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1.24fr) minmax(0, 1fr);
-  grid-template-areas: "feature feature" "secondary tertiary";
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "feature secondary";
+  aspect-ratio: 1.55;
 }
 
 .chapter-card {
@@ -950,14 +952,20 @@ img { display: block; max-width: 100%; }
 .chapter-card:nth-child(3) { grid-area: tertiary; }
 
 .chapter-media {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
   border: 1px solid rgb(255 255 255 / 28%);
   border-radius: clamp(8px, 1.5vw, 17px);
-  background: #a8a8a8;
+  background: #171310;
+  cursor: zoom-in;
 }
 
-.chapter-card:first-child .chapter-media { background: #bdbdbd; }
-
-.chapter-card:last-child .chapter-media { background: #969696; }
+.chapter-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
 .chapter-card figcaption {
   color: var(--paper);
@@ -1779,10 +1787,33 @@ html.price-details-returning { scroll-snap-type: none; }
 
 .site-footer-inner {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 clamp(16px, 4vw, 48px);
   padding-block: clamp(12px, 2vw, 24px);
 }
 
 .site-footer .wordmark { gap: .45em; }
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(6px, 1.6vw, 28px);
+  font: 650 clamp(.78rem, 3.2vw, .95rem) / 1.3 var(--font-sans);
+}
+
+.site-footer-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .35em;
+  color: var(--muted-on-dark);
+  text-underline-offset: .2em;
+}
+
+.site-footer-nav a:is(:hover, :focus-visible) { color: var(--paper); }
 
 .site-footer-logo {
   position: relative;
@@ -1848,7 +1879,7 @@ html.price-details-returning { scroll-snap-type: none; }
   }
   .service-chapters:has(.service-arrow:not([hidden])) .chapter-gallery {
     min-width: 0;
-    min-height: min(180px, 45vw);
+    min-height: clamp(190px, 51vw, 220px);
   }
 
   .service-chapter {
@@ -2016,7 +2047,6 @@ html.price-details-returning { scroll-snap-type: none; }
   .service-tabs button { min-height: 44px; }
   .service-chapters { row-gap: 12px; }
   .service-chapter[data-state="idle"] { display: none; }
-  .service-chapters:has(.service-arrow:not([hidden])) .chapter-gallery { min-height: 0; }
   .chapter-price-row { gap: 4px; }
 
   .price-details-layout {
