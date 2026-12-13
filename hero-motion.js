@@ -49,7 +49,7 @@
 
   const fallback = stage.querySelector('.hero-mark-preview');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const desktopLayout = matchMedia('(min-width: 801px)');
+  const desktopLayout = matchMedia('(width > 800px), (min-width: 480px) and (max-height: 540px)');
   const fullTurn = Math.PI * 2;
   const focalLength = 3050;
   const startingYaw = -.42;

@@ -3,24 +3,25 @@
 function initSectionReveals() {
   if (!('IntersectionObserver' in window)) return;
 
-  function reveal(section) {
-    section.classList.remove('is-awaiting-reveal');
-    observer.unobserve(section);
+  function reveal(trigger) {
+    trigger.closest('[data-scroll-reveal]').classList.remove('is-awaiting-reveal');
+    observer.unobserve(trigger);
   }
 
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.isIntersecting) reveal(entry.target);
     }
-  }, { rootMargin: '0px 0px -48px 0px' });
+  }, { rootMargin: '0px 0px 44px 0px' });
 
   const initialTarget = window.location.hash.slice(1);
   for (const section of document.querySelectorAll('[data-scroll-reveal]')) {
     if (section.id === initialTarget || section.getBoundingClientRect().top < window.innerHeight) continue;
 
+    const trigger = section.querySelector('[data-reveal-trigger]:not([hidden])') || section;
     section.classList.add('is-awaiting-reveal');
-    section.addEventListener('focusin', () => reveal(section), { once: true });
-    observer.observe(section);
+    section.addEventListener('focusin', () => reveal(trigger), { once: true });
+    observer.observe(trigger);
   }
 }
 
@@ -356,7 +357,7 @@ function initPriceDetails(section, reduceMotion) {
   const details = document.querySelector('#price-details');
   const title = details.querySelector('#price-details-title');
   const service = details.querySelector('.price-details-service');
-  const list = details.querySelector('.price-details-list');
+  const breakdown = details.querySelector('.price-details-breakdown');
   const triggers = section.querySelectorAll('.price-details-trigger');
   const closeButton = details.querySelector('.price-details-close');
   const map = details.querySelector('.price-map');
@@ -457,6 +458,10 @@ function initPriceDetails(section, reduceMotion) {
     hide();
     section.scrollIntoView({ block: 'start', behavior: 'instant' });
     button.focus({ preventScroll: true });
+    const bounds = button.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+      button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }
 
   function close(restoreFocus = false) {
@@ -504,7 +509,7 @@ function initPriceDetails(section, reduceMotion) {
 
   for (const button of triggers) {
     const chapter = button.closest('.service-chapter');
-    const items = chapter.querySelector('.price-details-items');
+    const copy = chapter.querySelector('.price-details-copy');
 
     button.addEventListener('click', () => {
       if (trigger === button && !returnFrame) {
@@ -518,7 +523,7 @@ function initPriceDetails(section, reduceMotion) {
       button.setAttribute('aria-expanded', 'true');
       details.dataset.chapter = chapter.id.slice('chapter-'.length);
       service.textContent = chapter.querySelector('h2').textContent.trim();
-      list.replaceChildren(items.content.cloneNode(true));
+      breakdown.replaceChildren(copy.content.cloneNode(true));
       details.hidden = false;
       revealObserver.observe(map);
       title.focus({ preventScroll: true });
@@ -627,8 +632,8 @@ function initContactQr() {
   observer.observe(art);
 }
 
-initSectionReveals();
 initSiteHeader();
 initServiceChapters();
+initSectionReveals();
 initContactSparks();
 initContactQr();

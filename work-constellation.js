@@ -11,7 +11,7 @@
   const markers = [...track.querySelectorAll('.work-process-star')];
   const headings = [...track.querySelectorAll('.work-process-copy h3')];
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width: 680px)');
+  const verticalLayout = matchMedia('(width < 480px), (max-width: 680px) and (height > 540px)');
   const cycleDuration = 3.6;
   const linkDuration = .85;
   const starColor = [255, 170, 107];
@@ -52,7 +52,7 @@
   }
 
   function contactOffset(star, control) {
-    const tip = mobile.matches ? .85 * Math.cos(star.pitch) : .7 * Math.cos(star.yaw);
+    const tip = verticalLayout.matches ? .85 * Math.cos(star.pitch) : .7 * Math.cos(star.yaw);
     const radius = star.size * tip * Math.cos(star.roll);
     const speed = 2 * Math.hypot(star.x - control.x, star.y - control.y);
     return Math.max(.005, Math.min(.3, radius / Math.max(1, speed)));
@@ -69,9 +69,9 @@
     for (const [position, offset, radius] of dust) {
       const point = pointOnLink(link, position);
       const phase = position * 17 + index * 2;
-      const distance = offset * (mobile.matches ? .58 : 1);
-      const x = point.x + (mobile.matches ? distance : 0) + pointer.x * (3 + radius * 4);
-      const y = point.y + (mobile.matches ? 0 : distance) + pointer.y * (3 + radius * 4);
+      const distance = offset * (verticalLayout.matches ? .58 : 1);
+      const x = point.x + (verticalLayout.matches ? distance : 0) + pointer.x * (3 + radius * 4);
+      const y = point.y + (verticalLayout.matches ? 0 : distance) + pointer.y * (3 + radius * 4);
       const opacity = .28 + .16 * Math.sin(time * .54 + phase);
       context.fillStyle = `rgb(255 215 184 / ${opacity})`;
       context.beginPath();
@@ -141,8 +141,8 @@
       const a = stars[index];
       const bend = index % 2 ? 1 : -1;
       const control = {
-        x: (a.x + b.x) / 2 + (mobile.matches ? 10 * bend : 0),
-        y: (a.y + b.y) / 2 + (mobile.matches ? 0 : Math.min(36, width * .025) * bend),
+        x: (a.x + b.x) / 2 + (verticalLayout.matches ? 10 * bend : 0),
+        y: (a.y + b.y) / 2 + (verticalLayout.matches ? 0 : Math.min(36, width * .025) * bend),
       };
       return { a, b, control, contact: contactOffset(b, control) };
     });

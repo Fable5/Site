@@ -6,12 +6,12 @@
   <meta name="description" content="НОДСТАР — веб-студия. Проектируем и собираем сайты для бизнеса.">
   <meta name="theme-color" content="#000000">
   <title>НОДСТАР — веб-студия</title>
-  <link rel="stylesheet" href="style.css?v=section-slide">
-  <script src="hero-motion.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=section-reveal-amplitude">
+  <script src="hero-motion.js?v=viewport-sections" defer></script>
   <script src="star-mesh.js" defer></script>
   <script src="hero-stars.js" defer></script>
-  <script src="work-constellation.js" defer></script>
-  <script src="script.js?v=section-slide" defer></script>
+  <script src="work-constellation.js?v=viewport-sections" defer></script>
+  <script src="script.js?v=section-reveal-amplitude" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -95,7 +95,7 @@
         </div>
       </div>
       <div class="services-layout frame" data-reveal-content>
-        <div class="service-tabs" role="tablist" aria-label="Направления" hidden>
+        <div class="service-tabs" role="tablist" aria-label="Направления" data-reveal-trigger hidden>
           <button type="button" role="tab" id="tab-bot" aria-controls="chapter-bot" aria-selected="false" tabindex="-1">
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Тг бот"></span>Тг бот</span>
           </button>
@@ -130,17 +130,20 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount"><span>от</span> 25&nbsp;000&nbsp;₽</p>
+                <p class="chapter-price-amount chapter-price-range">9&nbsp;990–<wbr>14&nbsp;990&nbsp;₽</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
               </div>
-              <template class="price-details-items">
-                <li>Готовим сценарий диалога и меню бота.</li>
-                <li>Добавляем каталог услуг и ответы на частые вопросы.</li>
-                <li>Настраиваем приём и передачу заявок.</li>
-                <li>Проверяем сценарии работы в Telegram.</li>
+              <template class="price-details-copy">
+                <ol class="price-details-list" role="list">
+                  <li>Готовим сценарий диалога и меню бота.</li>
+                  <li>Добавляем каталог услуг и ответы на частые вопросы.</li>
+                  <li>Настраиваем приём и передачу заявок.</li>
+                  <li>Проверяем сценарии работы в Telegram.</li>
+                </ol>
+                <p class="price-details-note">Стоимость зависит от количества функций бота.</p>
               </template>
             </div>
           </div>
@@ -161,17 +164,20 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount"><span>от</span> 45&nbsp;000&nbsp;₽</p>
+                <p class="chapter-price-amount chapter-price-range">11&nbsp;990–<wbr>24&nbsp;990&nbsp;₽</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
               </div>
-              <template class="price-details-items">
-                <li>Продумываем структуру и дизайн сайта.</li>
-                <li>Вёрстаем под компьютер и телефон.</li>
-                <li>Размещаем услуги, примеры работ и контакты.</li>
-                <li>Настраиваем форму заявки и проверяем её перед запуском.</li>
+              <template class="price-details-copy">
+                <ol class="price-details-list" role="list">
+                  <li>Продумываем структуру и дизайн сайта.</li>
+                  <li>Вёрстаем под компьютер и телефон.</li>
+                  <li>Размещаем услуги, примеры работ и контакты.</li>
+                  <li>Настраиваем форму заявки и проверяем её перед запуском.</li>
+                </ol>
+                <p class="price-details-note">Итоговая цена зависит от выбранных дополнений — калькулятора, формы записи, квизов и интерактивных карт.</p>
               </template>
             </div>
           </div>
@@ -192,17 +198,20 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Стоимость</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount">По запросу</p>
+                <p class="chapter-price-amount chapter-price-range">14&nbsp;990–<wbr>29&nbsp;990&nbsp;₽</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
               </div>
-              <template class="price-details-items">
-                <li>Продумываем структуру и оформление портфолио.</li>
-                <li>Выстраиваем галерею избранных проектов.</li>
-                <li>Добавляем блок о вас и способы связи.</li>
-                <li>Адаптируем страницы для телефона и компьютера.</li>
+              <template class="price-details-copy">
+                <ol class="price-details-list" role="list">
+                  <li>Продумываем структуру и оформление портфолио.</li>
+                  <li>Выстраиваем галерею избранных проектов.</li>
+                  <li>Добавляем блок о вас и способы связи.</li>
+                  <li>Адаптируем страницы для телефона и компьютера.</li>
+                </ol>
+                <p class="price-details-note">Стоимость зависит от количества работ в портфолио и дополнительных функций, например способов связи и форм заявок.</p>
               </template>
             </div>
           </div>
@@ -223,17 +232,20 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Стоимость</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount">По запросу</p>
+                <p class="chapter-price-amount"><span>от</span> 39&nbsp;990&nbsp;₽</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
               </div>
-              <template class="price-details-items">
-                <li>Составляем карту сайта и проектируем навигацию.</li>
-                <li>Оформляем основные страницы и разделы.</li>
-                <li>Адаптируем вёрстку и подключаем формы заявок.</li>
-                <li>Проверяем переходы между страницами и отправку форм.</li>
+              <template class="price-details-copy">
+                <ol class="price-details-list" role="list">
+                  <li>Составляем карту сайта и проектируем навигацию.</li>
+                  <li>Оформляем основные страницы и разделы.</li>
+                  <li>Адаптируем вёрстку и подключаем формы заявок.</li>
+                  <li>Проверяем переходы между страницами и отправку форм.</li>
+                </ol>
+                <p class="price-details-note">Итоговая стоимость зависит от общей сложности задачи.</p>
               </template>
             </div>
           </div>
@@ -242,29 +254,32 @@
             <div class="chapter-copy">
               <h2><span>Пакеты</span> <span class="chapter-title-accent">услуг</span></h2>
               <p class="chapter-question">Нужно запустить несколько вещей сразу?</p>
-              <p>Можно собрать сайт и бота вместе. Подберём состав работ под вашу задачу.</p>
+              <p>В пакет входят одностраничный сайт и Telegram-бот для приёма заявок.</p>
             </div>
             <div class="chapter-gallery-window">
-              <div class="chapter-gallery" aria-label="Варианты пакетов">
+              <div class="chapter-gallery" aria-label="Состав пакета">
                 <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Сайт + бот</figcaption></figure>
-                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Запуск сайта</figcaption></figure>
-                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Запуск бота</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Лендинг</figcaption></figure>
+                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Бот для заявок</figcaption></figure>
               </div>
             </div>
             <div class="chapter-price">
-              <p class="chapter-price-label">Ориентир по цене</p>
+              <p class="chapter-price-label">Фиксированная цена</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount"><span>от</span> 65&nbsp;000&nbsp;₽</p>
+                <p class="chapter-price-amount">19&nbsp;990&nbsp;₽</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
               </div>
-              <template class="price-details-items">
-                <li>Согласовываем состав пакета под вашу задачу.</li>
-                <li>Готовим сайт и сценарии бота в рамках выбранного пакета.</li>
-                <li>Настраиваем приём заявок на нужных площадках.</li>
-                <li>Проверяем работу перед запуском.</li>
+              <template class="price-details-copy">
+                <ol class="price-details-list" role="list">
+                  <li>Готовим одностраничный сайт.</li>
+                  <li>Создаём Telegram-бота для приёма заявок.</li>
+                  <li>Настраиваем приём и передачу заявок.</li>
+                  <li>Проверяем сайт и бота перед запуском.</li>
+                </ol>
+                <p class="price-details-note">Цена за одностраничный сайт и бота для заявок фиксированная.</p>
               </template>
             </div>
           </div>
@@ -295,7 +310,7 @@
           <span class="price-map-branch" data-node="4"><span class="price-map-line"></span><span class="price-map-node">04</span></span>
           <span class="price-map-core"></span>
         </div>
-        <ol class="price-details-list" role="list"></ol>
+        <div class="price-details-breakdown"></div>
         <button class="price-details-close" type="button">
           <span class="price-details-star" aria-hidden="true"></span>
           <span class="price-details-label">Свернуть</span>
@@ -309,7 +324,7 @@
       </div>
       <canvas class="work-constellation-sky" aria-hidden="true" data-reveal-content hidden></canvas>
       <div class="frame" data-reveal-content>
-        <h2 id="work-process-title">Как мы работаем</h2>
+        <h2 id="work-process-title" data-reveal-trigger>Как мы работаем</h2>
 
         <div class="work-constellation">
           <ol class="work-process-steps" role="list">
@@ -342,7 +357,7 @@
     <section class="contact" id="contact" aria-labelledby="contact-title" data-scroll-reveal>
       <div class="contact-layout frame" data-reveal-content>
         <div class="contact-copy">
-          <h2 id="contact-title">Свяжитесь <span>с нами</span></h2>
+          <h2 id="contact-title" data-reveal-trigger>Свяжитесь <span>с нами</span></h2>
           <p>Проконсультируем, поможем подобрать подходящую услугу и вы забудете про боль с заявками и прочим.</p>
         </div>
         <div class="contact-details">
