@@ -361,21 +361,25 @@
         vertical * Math.sin(bank) - 78));
     };
 
-    function orbit(radius, bank, start, end, color) {
+    function orbit(radius, bank, color) {
+      const segments = 144;
       guideContext.beginPath();
-      const first = guidePoint(start, radius, bank);
+      const first = guidePoint(0, radius, bank);
       guideContext.moveTo(first.x, first.y);
-      for (let i = 1; i <= 72; i++) {
-        const point = guidePoint(start + (end - start) * i / 72, radius, bank);
+      for (let i = 1; i < segments; i++) {
+        const point = guidePoint(fullTurn * i / segments, radius, bank);
         guideContext.lineTo(point.x, point.y);
       }
+      guideContext.closePath();
       guideContext.strokeStyle = color;
       guideContext.stroke();
     }
 
     guideContext.lineWidth = 1;
-    orbit(radius, 0, 0, fullTurn, '#ffffff59');
-    orbit(radius + 72, -.51, -.7, 3.65, '#ffffff32');
+    guideContext.lineJoin = 'round';
+    guideContext.lineCap = 'round';
+    orbit(radius, 0, '#ffffff59');
+    orbit(radius + 72, -.24, '#ffffff32');
 
     guideContext.beginPath();
     for (let i = 0; i < 12; i++) {
@@ -549,7 +553,8 @@
       size = width;
       pixelRatio = ratio;
       fitCanvas(canvas, context, pixelRatio);
-      fitCanvas(guide, guideContext, pixelRatio);
+      // The guide is stretched with the logo after the intro.
+      fitCanvas(guide, guideContext, pixelRatio * 1.5);
       fitCanvas(effects, effectContext, .35);
     }
 
