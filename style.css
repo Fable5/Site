@@ -899,20 +899,6 @@ img { display: block; max-width: 100%; }
   line-height: 1.22;
 }
 
-.chapter-demo-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  margin-top: clamp(8px, 1vw, 16px);
-  color: #ffb082;
-  font-size: clamp(.94rem, 1.2vw, 1.125rem);
-  font-weight: 700;
-  text-decoration-color: rgb(255 176 130 / 55%);
-  text-underline-offset: .25em;
-}
-
-.chapter-demo-link:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-
 .chapter-gallery-window {
   grid-area: gallery;
   display: grid;
