@@ -1,5 +1,42 @@
 'use strict';
 
+function initGalleryPreview() {
+  const dialog = document.querySelector('.gallery-preview');
+  if (typeof dialog?.showModal !== 'function') return;
+
+  const title = dialog.querySelector('#gallery-preview-title');
+  const media = dialog.querySelector('.gallery-preview-media');
+  const services = document.querySelector('#services');
+  let opener;
+
+  services.addEventListener('click', event => {
+    const link = event.target.closest('.chapter-media');
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault();
+    opener = link;
+    title.textContent = link.nextElementSibling.textContent.trim();
+    const image = link.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    image.src = link.href;
+    media.replaceChildren(image);
+    dialog.showModal();
+  });
+
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const { left, top, right, bottom } = dialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      dialog.close();
+    }
+  });
+
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) opener?.focus({ preventScroll: true });
+  });
+}
+
 function initSectionReveals() {
   if (!('IntersectionObserver' in window)) return;
 
@@ -187,6 +224,25 @@ function initServiceStarAttraction(section, reduceMotion) {
   resize();
 }
 
+function initDemoStars(section) {
+  const stars = section.querySelector('.chapter-demo-stars');
+  const observer = new IntersectionObserver(([entry]) => {
+    stars.classList.toggle('is-visible', !stars.hidden && entry.intersectionRatio >= .5);
+  }, { threshold: .5 });
+
+  return chapter => {
+    observer.disconnect();
+    observer.takeRecords();
+    stars.classList.remove('is-visible');
+    const link = chapter.querySelector('.chapter-demo-link');
+    stars.hidden = !link;
+    if (!link) return;
+
+    link.append(stars);
+    observer.observe(stars);
+  };
+}
+
 function initServiceChapters() {
   const section = document.querySelector('#services');
   const list = section.querySelector('.service-tabs');
@@ -196,6 +252,7 @@ function initServiceChapters() {
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
   const galleries = panels.map((panel) => panel.querySelector('.chapter-gallery'));
   const details = panels.map((panel) => [...panel.querySelectorAll('.chapter-copy, .chapter-price')]);
+  const positionDemoStars = initDemoStars(section);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const closePriceDetails = initPriceDetails(section, reduceMotion);
   const galleryTiming = { duration: 920, easing: 'cubic-bezier(.47, .12, .38, 1)', fill: 'both' };
@@ -271,6 +328,7 @@ function initServiceChapters() {
       panels[index].setAttribute('aria-hidden', String(!selected));
       panels[index].dataset.state = selected ? 'active' : motion && index === previous ? 'leaving' : 'idle';
     });
+    positionDemoStars(panels[active]);
     positionTabIndicator();
     if (arrows.includes(document.activeElement)) status.textContent = tabs[next].textContent.trim();
 
@@ -324,6 +382,7 @@ function initServiceChapters() {
 
   initServiceStarAttraction(section, reduceMotion);
   list.hidden = false;
+  positionDemoStars(panels[active]);
   positionTabIndicator();
   new ResizeObserver(positionTabIndicator).observe(list);
 }
@@ -634,6 +693,7 @@ function initContactQr() {
 
 initSiteHeader();
 initServiceChapters();
+initGalleryPreview();
 initSectionReveals();
 initContactSparks();
 initContactQr();
