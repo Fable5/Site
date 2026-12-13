@@ -142,18 +142,11 @@ img { display: block; max-width: 100%; }
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   box-shadow: inset 0 -1px rgb(255 255 255 / 20%);
-  transition: transform 650ms cubic-bezier(.28, .12, .24, 1), translate 260ms ease;
+  transition: translate 260ms ease;
 }
 
-.site-top.has-intro-reveal {
+.site-top:has(+ #main > .hero.has-hero-animation) {
   margin-bottom: calc(-1 * var(--header-size));
-  transform: translateY(-100%);
-  visibility: hidden;
-}
-
-.site-top.has-intro-reveal.is-revealed {
-  transform: translateY(0);
-  visibility: visible;
 }
 
 .site-top[inert],

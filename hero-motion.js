@@ -32,7 +32,6 @@
   const hero = document.querySelector('.hero');
   if (!hero || typeof Path2D !== 'function') return;
 
-  const header = document.querySelector('.site-top');
   const art = hero.querySelector('.hero-art');
   const copy = hero.querySelector('.hero-copy');
   const stage = hero.querySelector('.hero-visual');
@@ -581,7 +580,6 @@
     const finished = !reduced && elapsed === playbackDuration;
     hero.classList.toggle('is-settled', finished);
     stage.classList.toggle('is-floating', finished);
-    header?.classList.toggle('is-revealed', finished);
 
     if (canvas.hidden) {
       guide.hidden = false;
@@ -629,7 +627,6 @@
 
   function updateMotion() {
     hero.classList.toggle('has-hero-animation', !reduceMotion.matches);
-    header?.classList.toggle('has-intro-reveal', !reduceMotion.matches);
     if (reduceMotion.matches) resetPointer();
   }
 
