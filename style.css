@@ -597,13 +597,6 @@ img { display: block; max-width: 100%; }
   --service-light-strength: 9%;
 }
 
-[data-stars="multipage"], .price-details[data-chapter="multipage"] {
-  --service-glow-position: 17% 22%;
-  --service-glow-strength: 25%;
-  --service-light-position: 81% 84%;
-  --service-light-strength: 10%;
-}
-
 [data-stars="packages"], .price-details[data-chapter="packages"] {
   --service-glow-position: 76% 86%;
   --service-glow-strength: 32%;
@@ -651,7 +644,6 @@ img { display: block; max-width: 100%; }
 .services[data-chapter="site"] [data-stars="site"],
 .services[data-chapter="bot"] [data-stars="bot"],
 .services[data-chapter="portfolio"] [data-stars="portfolio"],
-.services[data-chapter="multipage"] [data-stars="multipage"],
 .services[data-chapter="packages"] [data-stars="packages"] {
   --service-active: 1;
 }
@@ -665,9 +657,6 @@ img { display: block; max-width: 100%; }
 [data-stars="portfolio"] .service-star:nth-child(1) { --star-x: 16%; --star-y: 19%; }
 [data-stars="portfolio"] .service-star:nth-child(2) { --star-x: 87%; --star-y: 24%; }
 [data-stars="portfolio"] .service-star:nth-child(3) { --star-x: 62%; --star-y: 88%; }
-[data-stars="multipage"] .service-star:nth-child(1) { --star-x: 22%; --star-y: 19%; }
-[data-stars="multipage"] .service-star:nth-child(2) { --star-x: 88%; --star-y: 27%; }
-[data-stars="multipage"] .service-star:nth-child(3) { --star-x: 46%; --star-y: 86%; }
 [data-stars="packages"] .service-star:nth-child(1) { --star-x: 28%; --star-y: 16%; }
 [data-stars="packages"] .service-star:nth-child(2) { --star-x: 88%; --star-y: 31%; }
 [data-stars="packages"] .service-star:nth-child(3) { --star-x: 34%; --star-y: 86%; }
@@ -890,13 +879,9 @@ img { display: block; max-width: 100%; }
 
 .chapter-title-accent { color: var(--accent); }
 
-#chapter-portfolio .chapter-title-accent { font-size: .61em; }
+.chapter-title-qualifier { font-size: .52em; }
 
-.chapter-title-lead {
-  font-size: clamp(.94rem, 10.2cqi, 4rem);
-  letter-spacing: .012em;
-  line-height: 1.12;
-}
+#chapter-portfolio .chapter-title-accent { font-size: .61em; }
 
 .chapter-copy p {
   max-width: 35ch;
@@ -1874,7 +1859,6 @@ html.price-details-returning { scroll-snap-type: none; }
     row-gap: inherit;
   }
   .chapter-copy h2 { font-size: clamp(2.4rem, min(19cqi, 8.5vh), 6rem); }
-  .chapter-copy h2 .chapter-title-lead { font-size: clamp(.94rem, 5cqi, 1.5rem); }
   .chapter-price {
     align-self: start;
     width: min(100%, 246px);
@@ -1891,27 +1875,22 @@ html.price-details-returning { scroll-snap-type: none; }
   [data-stars="portfolio"] .service-star:nth-child(1) { --star-x: 12%; --star-y: 19%; }
   [data-stars="portfolio"] .service-star:nth-child(2) { --star-x: 85%; --star-y: 24%; }
   [data-stars="portfolio"] .service-star:nth-child(3) { --star-x: 76%; --star-y: 92%; }
-  [data-stars="multipage"] .service-star:nth-child(1) { --star-x: 18%; --star-y: 18%; }
-  [data-stars="multipage"] .service-star:nth-child(2) { --star-x: 86%; --star-y: 25%; }
-  [data-stars="multipage"] .service-star:nth-child(3) { --star-x: 69%; --star-y: 94%; }
   [data-stars="packages"] .service-star:nth-child(1) { --star-x: 19%; --star-y: 16%; }
   [data-stars="packages"] .service-star:nth-child(2) { --star-x: 75%; --star-y: 19%; }
   [data-stars="packages"] .service-star:nth-child(3) { --star-x: 91%; --star-y: 94%; }
 
   .service-tabs {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
     border-radius: 27px;
   }
 
   .service-tabs button {
-    grid-column: span 2;
     padding-inline: 2px;
     font-size: clamp(.72rem, 2.6vw, .85rem);
     line-height: 1.12;
   }
 
-  .service-tabs button:nth-child(n + 4) { grid-column: span 3; }
 }
 
 @media (min-width: 600px) and (max-width: 800px) and (height > 540px) {
@@ -1965,7 +1944,6 @@ html.price-details-returning { scroll-snap-type: none; }
   }
   .chapter-copy, .chapter-price { max-width: none; }
   .chapter-copy h2 { font-size: clamp(2rem, min(19cqi, 12vh), 4rem); margin-bottom: 8px; }
-  .chapter-copy .chapter-title-lead { font-size: clamp(.9rem, 8cqi, 1.45rem); }
   .chapter-copy p { line-height: 1.35; }
   .chapter-gallery { max-height: 58vh; }
   .chapter-price { padding-top: 8px; }
@@ -1987,10 +1965,6 @@ html.price-details-returning { scroll-snap-type: none; }
 }
 
 @media (480px <= width < 620px) and (max-height: 540px) {
-  .service-tabs {
-    grid-template-columns: minmax(0, .8fr) minmax(0, .78fr) minmax(0, 1.05fr)
-      minmax(0, 1.35fr) minmax(0, 1.02fr);
-  }
   .service-chapter {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas: "copy gallery" "copy price";

@@ -6,7 +6,7 @@
   <meta name="description" content="НОДСТАР — веб-студия. Проектируем и собираем сайты для бизнеса.">
   <meta name="theme-color" content="#000000">
   <title>НОДСТАР — веб-студия</title>
-  <link rel="stylesheet" href="style.css?v=header-visible-on-load">
+  <link rel="stylesheet" href="style.css?v=business-site-title">
   <script src="hero-motion.js?v=header-visible-on-load" defer></script>
   <script src="star-mesh.js" defer></script>
   <script src="hero-stars.js" defer></script>
@@ -87,9 +87,6 @@
         <div class="service-star-set" data-stars="portfolio">
           <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
-        <div class="service-star-set" data-stars="multipage">
-          <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
-        </div>
         <div class="service-star-set" data-stars="packages">
           <span class="service-star"></span><span class="service-star"></span><span class="service-star"></span>
         </div>
@@ -100,13 +97,10 @@
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Тг бот"></span>Тг бот</span>
           </button>
           <button type="button" role="tab" id="tab-site" aria-controls="chapter-site" aria-selected="true">
-            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Сайт"></span>Сайт</span>
+            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Сайт для бизнеса"></span>Сайт для бизнеса</span>
           </button>
           <button type="button" role="tab" id="tab-portfolio" aria-controls="chapter-portfolio" aria-selected="false" tabindex="-1">
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Сайт-портфолио"></span>Сайт-портфолио</span>
-          </button>
-          <button type="button" role="tab" id="tab-multipage" aria-controls="chapter-multipage" aria-selected="false" tabindex="-1">
-            <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Многостраничный сайт"></span>Многостраничный сайт</span>
           </button>
           <button type="button" role="tab" id="tab-packages" aria-controls="chapter-packages" aria-selected="false" tabindex="-1">
             <span class="service-tab-label"><span class="service-tab-glow" aria-hidden="true" data-label="Пакеты услуг"></span>Пакеты услуг</span>
@@ -150,7 +144,7 @@
 
           <div class="service-chapter" id="chapter-site" role="tabpanel" aria-labelledby="tab-site" tabindex="0" data-state="active">
             <div class="chapter-copy">
-              <h2><span class="chapter-title-accent">Сайт</span></h2>
+              <h2><span>Сайт</span> <span class="chapter-title-accent chapter-title-qualifier">для бизнеса</span></h2>
               <p class="chapter-question">Клиентам приходится искать всё по разным ссылкам?</p>
               <p>Соберём услуги, примеры работ и контакты в одном месте, чтобы было проще выбрать и оставить заявку.</p>
             </div>
@@ -212,40 +206,6 @@
                   <li>Адаптируем страницы для телефона и компьютера.</li>
                 </ol>
                 <p class="price-details-note">Стоимость зависит от количества работ в портфолио и дополнительных функций, например способов связи и форм заявок.</p>
-              </template>
-            </div>
-          </div>
-
-          <div class="service-chapter" id="chapter-multipage" role="tabpanel" aria-labelledby="tab-multipage" aria-hidden="true" tabindex="0" data-state="idle" inert>
-            <div class="chapter-copy">
-              <h2><span class="chapter-title-lead">Многостраничный</span> <span class="chapter-title-accent">сайт</span></h2>
-              <p class="chapter-question">Нужно подробно рассказать о компании и услугах?</p>
-              <p>Разместим информацию на отдельных страницах, продумаем навигацию и добавим формы для заявок.</p>
-            </div>
-            <div class="chapter-gallery-window">
-              <div class="chapter-gallery" aria-label="Разделы многостраничного сайта">
-                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Услуги</figcaption></figure>
-                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>О компании</figcaption></figure>
-                <figure class="chapter-card"><div class="chapter-media" aria-hidden="true"></div><figcaption>Контакты</figcaption></figure>
-              </div>
-            </div>
-            <div class="chapter-price">
-              <p class="chapter-price-label">Стоимость</p>
-              <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">29&nbsp;990–<wbr>39&nbsp;990&nbsp;₽</p>
-                <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
-                  <span class="price-details-star" aria-hidden="true"></span>
-                  <span class="price-details-label">Что входит в цену?</span>
-                </button>
-              </div>
-              <template class="price-details-copy">
-                <ol class="price-details-list" role="list">
-                  <li>Составляем карту сайта и проектируем навигацию.</li>
-                  <li>Оформляем основные страницы и разделы.</li>
-                  <li>Адаптируем вёрстку и подключаем формы заявок.</li>
-                  <li>Проверяем переходы между страницами и отправку форм.</li>
-                </ol>
-                <p class="price-details-note">Итоговая стоимость зависит от общей сложности задачи.</p>
               </template>
             </div>
           </div>
