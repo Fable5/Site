@@ -936,7 +936,7 @@ img { display: block; max-width: 100%; }
 }
 
 #chapter-packages .chapter-gallery {
-  grid-template-columns: minmax(0, .7273fr) minmax(0, 1.6901fr);
+  grid-template-columns: minmax(0, .6681fr) minmax(0, 1.6901fr);
 }
 
 .chapter-card {
