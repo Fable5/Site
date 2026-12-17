@@ -937,6 +937,20 @@ img { display: block; max-width: 100%; }
 
 #chapter-packages .chapter-gallery {
   grid-template-columns: minmax(0, .6681fr) minmax(0, 1.6901fr);
+  grid-template-areas:
+    "feature feature"
+    "secondary tertiary"
+    "secondary tertiary";
+}
+
+/* Share the image and caption rows even when a caption wraps. */
+#chapter-packages .chapter-card:nth-child(n + 2) {
+  grid-template-rows: subgrid;
+}
+
+#chapter-packages .chapter-card:nth-child(n + 2) .chapter-media img {
+  height: 100%;
+  object-fit: cover;
 }
 
 .chapter-card {
