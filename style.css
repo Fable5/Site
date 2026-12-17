@@ -49,8 +49,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html {
-  scroll-snap-type: y proximity;
+@media (width > 800px) and (pointer: fine) {
+  html { scroll-snap-type: y proximity; }
 }
 
 .hero, .services, .price-details, .work-process, .contact {
@@ -936,7 +936,8 @@ img { display: block; max-width: 100%; }
 }
 
 #chapter-packages .chapter-gallery {
-  grid-template-columns: minmax(0, .6681fr) minmax(0, 1.6901fr);
+  /* The actions screenshot keeps 95.65% of its height after clipping. */
+  grid-template-columns: minmax(0, .668113fr) minmax(0, 1.767006fr);
   grid-template-areas:
     "feature feature"
     "secondary tertiary"
@@ -948,7 +949,7 @@ img { display: block; max-width: 100%; }
   grid-template-rows: subgrid;
 }
 
-#chapter-packages .chapter-card:nth-child(n + 2) .chapter-media img {
+#chapter-packages .chapter-card:nth-child(2) .chapter-media img {
   height: 100%;
   object-fit: cover;
 }
@@ -985,6 +986,21 @@ img { display: block; max-width: 100%; }
 .chapter-media:focus-visible img {
   outline: 2px solid currentColor;
   outline-offset: 4px;
+}
+
+:is(.chapter-media, .gallery-preview-media):has(> .bot-actions-screenshot) {
+  display: flow-root;
+}
+
+.chapter-media:has(> .bot-actions-screenshot):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.bot-actions-screenshot {
+  /* Convert the vertical clip insets to margins relative to the image width. */
+  margin-block: calc(-3.75% * 639 / 1080) calc(-.6% * 639 / 1080);
+  clip-path: inset(3.75% .5% .6% round 8% 8% 1.5% 1.5% / 13% 13% 2.5% 2.5%);
 }
 
 .chapter-card figcaption {
@@ -2069,7 +2085,6 @@ html.price-details-returning { scroll-snap-type: none; }
   .chapter-copy h2 { font-size: clamp(2.4rem, min(19cqi, 8.5vh), 6rem); }
   .chapter-price {
     align-self: start;
-    width: min(100%, 246px);
     padding-top: 10px;
   }
   .chapter-price-amount { font-size: clamp(1.7rem, 4.5vh, 2.35rem); }
@@ -2105,11 +2120,10 @@ html.price-details-returning { scroll-snap-type: none; }
   .service-chapters { --service-arrow-size: 44px; }
   .service-chapter {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "copy gallery" "price gallery";
+    grid-template-areas: "copy gallery" "price price";
     row-gap: 12px;
   }
   .chapter-copy h2 { font-size: clamp(2.3rem, 20cqi, 4rem); }
-  .chapter-price { justify-self: start; }
   .chapter-price-amount { font-size: clamp(1.5rem, 15cqi, 2.35rem); }
 }
 
@@ -2171,13 +2185,24 @@ html.price-details-returning { scroll-snap-type: none; }
   .work-process h2 { font-size: clamp(2.4rem, min(6.2vw, 11vh), 4.75rem); }
 }
 
-@media (480px <= width < 620px) and (max-height: 540px) {
+@media (480px <= width <= 800px) and (max-height: 540px),
+  (width > 800px) and (max-height: 540px) and (pointer: coarse) {
   .service-chapter {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "copy gallery" "copy price";
+    grid-template-areas: "copy gallery" "price price";
     row-gap: 12px;
   }
   .chapter-price { align-self: start; }
+}
+
+@media (max-width: 800px), (max-height: 540px) and (pointer: coarse) {
+  .chapter-price {
+    justify-self: center;
+    width: min(100%, 246px);
+    text-align: center;
+  }
+
+  .chapter-price-row { justify-items: center; }
 }
 
 @media (max-width: 680px) {
