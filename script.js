@@ -40,24 +40,26 @@ function initGalleryPreview() {
 function initSectionReveals() {
   if (!('IntersectionObserver' in window)) return;
 
-  function reveal(trigger) {
-    trigger.closest('[data-scroll-reveal]').classList.remove('is-awaiting-reveal');
-    observer.unobserve(trigger);
-  }
-
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) reveal(entry.target);
+      const section = entry.target.closest('[data-scroll-reveal]');
+      // Only rearm below the viewport, so scrolling back up keeps content visible.
+      const below = !entry.isIntersecting && entry.boundingClientRect.top >= window.innerHeight;
+      if (below) section.classList.remove('is-focus-reveal');
+      section.classList.toggle('is-awaiting-reveal', below);
     }
-  }, { rootMargin: '0px 0px 44px 0px' });
+  });
 
   const initialTarget = window.location.hash.slice(1);
   for (const section of document.querySelectorAll('[data-scroll-reveal]')) {
-    if (section.id === initialTarget || section.getBoundingClientRect().top < window.innerHeight) continue;
-
     const trigger = section.querySelector('[data-reveal-trigger]:not([hidden])') || section;
-    section.classList.add('is-awaiting-reveal');
-    section.addEventListener('focusin', () => reveal(trigger), { once: true });
+    if (section.id !== initialTarget && section.getBoundingClientRect().top >= window.innerHeight) {
+      section.classList.add('is-awaiting-reveal');
+    }
+    section.addEventListener('focusin', () => {
+      section.classList.add('is-focus-reveal');
+      section.classList.remove('is-awaiting-reveal');
+    });
     observer.observe(trigger);
   }
 }

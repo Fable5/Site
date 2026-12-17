@@ -76,13 +76,13 @@
     transition: translate 980ms cubic-bezier(.24, .68, .3, 1), opacity 700ms ease-out;
   }
 
-  [data-scroll-reveal].is-awaiting-reveal:not(:focus-within) > [data-reveal-content] {
+  [data-scroll-reveal].is-awaiting-reveal > [data-reveal-content] {
     translate: 0 clamp(84px, 17svh, 168px);
     opacity: 0;
+    transition: none;
   }
 
-  [data-scroll-reveal].is-awaiting-reveal > [data-reveal-content],
-  [data-scroll-reveal]:focus-within > [data-reveal-content] { transition: none; }
+  [data-scroll-reveal].is-focus-reveal > [data-reveal-content] { transition: none; }
 }
 
 body { margin: 0; }
