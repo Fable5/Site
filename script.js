@@ -6,8 +6,96 @@ function initGalleryPreview() {
 
   const title = dialog.querySelector('#gallery-preview-title');
   const media = dialog.querySelector('.gallery-preview-media');
+  const count = dialog.querySelector('.gallery-count');
+  const zoom = dialog.querySelector('.gallery-zoom');
   const services = document.querySelector('#services');
   let opener;
+  let frames;
+  let index;
+  let start;
+  let lastTap;
+
+  function resetZoom() {
+    media.classList.remove('is-zoomed');
+    media.style.removeProperty('--zoom-width');
+    media.scrollTo(0, 0);
+    zoom.setAttribute('aria-pressed', 'false');
+    lastTap = null;
+  }
+
+  function showFrame(next) {
+    resetZoom();
+    index = (next + frames.length) % frames.length;
+    const link = frames[index];
+    title.textContent = link.nextElementSibling.textContent.trim();
+    count.textContent = `${index + 1} из ${frames.length}`;
+    const image = link.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    image.src = link.href;
+    media.replaceChildren(image);
+  }
+
+  function toggleZoom(point) {
+    if (media.classList.contains('is-zoomed')) {
+      resetZoom();
+      return;
+    }
+    const image = media.querySelector('img');
+    const rect = image.getBoundingClientRect();
+    // Keep the tapped detail in view. The magnifier targets the form on the right.
+    const center = frames[index].matches('.booking-preview') ? .64 : .5;
+    const x = point ? (point.x - rect.left) / rect.width : center;
+    const y = point ? (point.y - rect.top) / rect.height : .5;
+    media.style.setProperty('--zoom-width', Math.round(rect.width * 3) + 'px');
+    media.classList.add('is-zoomed');
+    zoom.setAttribute('aria-pressed', 'true');
+    media.scrollTo(image.offsetWidth * x - media.clientWidth / 2, image.offsetHeight * y - media.clientHeight / 2);
+  }
+
+  zoom.addEventListener('click', () => toggleZoom());
+  for (const button of dialog.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => showFrame(index + Number(button.dataset.step)));
+  }
+  dialog.addEventListener('keydown', event => {
+    if (!zoom.offsetWidth || media.classList.contains('is-zoomed')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showFrame(index + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+
+  media.addEventListener('pointerdown', event => {
+    start = event.isPrimary && event.button === 0 && zoom.offsetWidth ? event : null;
+    if (start) media.setPointerCapture(event.pointerId);
+  });
+  media.addEventListener('pointercancel', () => { start = lastTap = null; });
+  media.addEventListener('pointerup', event => {
+    if (!start || event.pointerId !== start.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.hypot(dx, dy) > 10) {
+      lastTap = null;
+      if (!media.classList.contains('is-zoomed') && Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) {
+        showFrame(index + (dx < 0 ? 1 : -1));
+      }
+      return;
+    }
+    const bounds = media.querySelector('img').getBoundingClientRect();
+    if (event.x < bounds.left || event.x > bounds.right || event.y < bounds.top || event.y > bounds.bottom) {
+      dialog.close();
+      return;
+    }
+    if (lastTap && event.timeStamp - lastTap.timeStamp < 350 &&
+        Math.hypot(event.x - lastTap.x, event.y - lastTap.y) < 28) {
+      lastTap = null;
+      toggleZoom(event);
+    } else {
+      lastTap = event;
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (dialog.open) resetZoom();
+  });
 
   services.addEventListener('click', event => {
     const link = event.target.closest('.chapter-media');
@@ -15,12 +103,11 @@ function initGalleryPreview() {
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
     event.preventDefault();
+    if (!link.closest('.service-chapter[data-state="active"]')) return;
+
     opener = link;
-    title.textContent = link.nextElementSibling.textContent.trim();
-    const image = link.querySelector('img').cloneNode();
-    image.loading = 'eager';
-    image.src = link.href;
-    media.replaceChildren(image);
+    frames = [...link.closest('.chapter-gallery').querySelectorAll('.chapter-media')];
+    showFrame(frames.indexOf(link));
     dialog.showModal();
   });
 
@@ -253,7 +340,8 @@ function initServiceChapters() {
   const status = section.querySelector('[data-service-status]');
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
   const galleries = panels.map((panel) => panel.querySelector('.chapter-gallery'));
-  const details = panels.map((panel) => [...panel.querySelectorAll('.chapter-copy, .chapter-price')]);
+  const mobile = matchMedia('(max-width: 800px), (max-height: 540px) and (pointer: coarse)');
+  const compactServices = matchMedia('(width < 1140px), (max-height: 540px) and (pointer: coarse)');
   const positionDemoStars = initDemoStars(section);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const closePriceDetails = initPriceDetails(section, reduceMotion);
@@ -262,6 +350,27 @@ function initServiceChapters() {
   let requested = active;
   let transition;
   list.style.setProperty('--tab-count', tabs.length);
+
+  // Keep the focus order in sync with the layout, using the same links in both views.
+  function positionServiceContent() {
+    for (const panel of panels) {
+      const price = panel.querySelector('.chapter-price');
+      const gallery = panel.querySelector('.chapter-gallery-window');
+      const demo = panel.querySelector('.chapter-demo-link');
+      if (compactServices.matches) {
+        price.after(gallery);
+        if (demo) gallery.after(demo);
+      } else {
+        price.before(gallery);
+        if (demo) price.querySelector('.chapter-price-row').append(demo);
+      }
+    }
+  }
+
+  function fadeDetails(panel, opacity, timing) {
+    const elements = panel.querySelectorAll(':scope > :is(.chapter-copy, .chapter-price, .chapter-demo-link)');
+    return Array.from(elements, element => element.animate({ opacity }, timing));
+  }
 
   function positionTabIndicator() {
     const tab = tabs[active];
@@ -277,8 +386,9 @@ function initServiceChapters() {
     // Measure against the section so the gallery begins and ends beyond its edges.
     const edgeX = upper ? sectionBounds.left - width * .08 : sectionBounds.right - width * .24;
     const edgeY = upper ? sectionBounds.top - height * .48 - 24 : sectionBounds.bottom + height * .56 + 24;
-    const travelX = edgeX - (x + width / 2);
-    const travelY = edgeY - (y + height / 2);
+    // On small screens the price sits directly above or beside the gallery.
+    const travelX = mobile.matches ? (upper ? -1 : 1) * width * 1.15 : edgeX - (x + width / 2);
+    const travelY = mobile.matches ? 0 : edgeY - (y + height / 2);
 
     return Array.from({ length: 17 }, (_, index) => {
       const progress = index / 16;
@@ -348,8 +458,8 @@ function initServiceChapters() {
     const animations = [
       galleries[previous].animate(exitFrames, galleryTiming),
       galleries[next].animate(enterFrames, galleryTiming),
-      ...details[previous].map((element) => element.animate({ opacity: [1, 0] }, fadeOut)),
-      ...details[next].map((element) => element.animate({ opacity: [0, 1] }, fadeIn)),
+      ...fadeDetails(panels[previous], [1, 0], fadeOut),
+      ...fadeDetails(panels[next], [0, 1], fadeIn),
     ];
     const current = { leaving: panels[previous], animations };
     transition = current;
@@ -382,6 +492,8 @@ function initServiceChapters() {
   });
   window.addEventListener('resize', finishTransition);
 
+  if (compactServices.matches) positionServiceContent();
+  compactServices.addEventListener('change', positionServiceContent);
   initServiceStarAttraction(section, reduceMotion);
   list.hidden = false;
   positionDemoStars(panels[active]);
@@ -417,8 +529,10 @@ function createPriceDriftPath() {
 function initPriceDetails(section, reduceMotion) {
   const details = document.querySelector('#price-details');
   const title = details.querySelector('#price-details-title');
-  const service = details.querySelector('.price-details-service');
-  const breakdown = details.querySelector('.price-details-breakdown');
+  const kind = details.querySelector('.price-details-kind');
+  const amount = details.querySelector('.price-details-amount');
+  const breakdown = details.querySelector('.price-details-items');
+  const contactLink = details.querySelector('.price-contact-link');
   const triggers = section.querySelectorAll('.price-details-trigger');
   const closeButton = details.querySelector('.price-details-close');
   const map = details.querySelector('.price-map');
@@ -583,7 +697,13 @@ function initPriceDetails(section, reduceMotion) {
       trigger = button;
       button.setAttribute('aria-expanded', 'true');
       details.dataset.chapter = chapter.id.slice('chapter-'.length);
-      service.textContent = chapter.querySelector('h2').textContent.trim();
+      title.textContent = copy.dataset.title || chapter.querySelector('h2').textContent.trim();
+      kind.textContent = chapter.querySelector('.chapter-price-label').textContent;
+      const price = chapter.querySelector('.chapter-price-amount');
+      amount.textContent = price.classList.contains('chapter-price-range')
+        ? 'от\u00a0' + price.textContent.replace('–', ' до\u00a0')
+        : price.textContent;
+      contactLink.textContent = copy.dataset.action;
       breakdown.replaceChildren(copy.content.cloneNode(true));
       details.hidden = false;
       revealObserver.observe(map);
@@ -612,10 +732,8 @@ function initContactSparks() {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const turn = 2 * Math.PI;
 
-  document.querySelectorAll('.contact-link-row').forEach(row => {
-    const icon = row.querySelector('dt');
-    const link = row.querySelector('a');
-    if (!icon || !link) return;
+  document.querySelectorAll('.contact-link-row').forEach(link => {
+    const icon = link.querySelector('.contact-icon');
 
     const sparkLayer = document.createElement('span');
     sparkLayer.className = 'contact-icon-sparks';
@@ -675,8 +793,8 @@ function initContactSparks() {
       update();
     }
 
-    row.addEventListener('pointerenter', updatePointer);
-    row.addEventListener('pointerleave', updatePointer);
+    link.addEventListener('pointerenter', updatePointer);
+    link.addEventListener('pointerleave', updatePointer);
     link.addEventListener('focus', update);
     link.addEventListener('blur', update);
     reduceMotion.addEventListener('change', update);
@@ -684,8 +802,24 @@ function initContactSparks() {
 }
 
 function initContactQr() {
-  const art = document.querySelector('.contact-qr-art');
-  if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const qr = document.querySelector('#telegram-qr');
+  if (!qr) return;
+
+  // Keep the code inline on desktops and in browsers without Popover support.
+  if ('showPopover' in qr) {
+    const compact = matchMedia('(max-width: 680px), (max-height: 540px) and (pointer: coarse)');
+    const toggle = document.querySelector('.contact-qr-toggle');
+    const close = qr.querySelector('.contact-qr-close');
+    function updateQrLayout() {
+      qr.toggleAttribute('popover', compact.matches);
+      toggle.hidden = close.hidden = !compact.matches;
+    }
+    updateQrLayout();
+    compact.addEventListener('change', updateQrLayout);
+  }
+
+  const art = qr.querySelector('.contact-qr-art');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const observer = new IntersectionObserver(([entry]) => {
     art.classList.toggle('is-sparking', entry.intersectionRatio >= .5);
