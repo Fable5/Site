@@ -6,13 +6,14 @@
   <meta name="description" content="НОДСТАР — веб-студия. Проектируем и собираем сайты для бизнеса.">
   <meta name="theme-color" content="#000000">
   <title>НОДСТАР — веб-студия</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=service-tabs">
-  <script src="hero-motion.js?v=silver" defer></script>
+  <link rel="stylesheet" href="style.css?v=step-numbers">
+  <script src="hero-motion.js?v=intro" defer></script>
   <script src="star-mesh.js" defer></script>
-  <script src="hero-stars.js?v=depth" defer></script>
-  <script src="work-constellation.js?v=viewport-sections" defer></script>
-  <script src="script.js?v=tablet-layout" defer></script>
+  <script src="hero-stars.js?v=intro" defer></script>
+  <script src="work-constellation.js?v=on-approach" defer></script>
+  <script src="script.js?v=gallery-load" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -127,19 +128,19 @@
               <div class="chapter-gallery" aria-label="Скриншоты Telegram-бота автомастерской">
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-actions.jpg" aria-label="Открыть скриншот «Кнопки действий»">
-                    <img class="bot-actions-screenshot" src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" loading="lazy" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
+                    <img class="bot-actions-screenshot" data-src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
                   </a>
                   <figcaption>Кнопки действий</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-menu.jpg" aria-label="Открыть скриншот «Меню бота»">
-                    <img src="assets/portfolio/autoservice-bot-menu.jpg" width="931" height="1280" loading="lazy" decoding="async" alt="Приветственный экран Telegram-бота автомастерской">
+                    <img data-src="assets/portfolio/autoservice-bot-menu.jpg" width="931" height="1280" decoding="async" alt="Приветственный экран Telegram-бота автомастерской">
                   </a>
                   <figcaption>Меню бота</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-requests.jpg" aria-label="Открыть скриншот «Список заявок»">
-                    <img src="assets/portfolio/autoservice-bot-requests.jpg" width="614" height="1280" loading="lazy" decoding="async" alt="Список заявок и их статусы в Telegram-боте автомастерской">
+                    <img data-src="assets/portfolio/autoservice-bot-requests.jpg" width="614" height="1280" decoding="async" alt="Список заявок и их статусы в Telegram-боте автомастерской">
                   </a>
                   <figcaption>Список заявок</figcaption>
                 </figure>
@@ -148,7 +149,7 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">9&nbsp;990–<wbr>14&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">9&nbsp;990&nbsp;–<wbr>&nbsp;14&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
@@ -197,7 +198,7 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">11&nbsp;990–<wbr>24&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">11&nbsp;990&nbsp;–<wbr>&nbsp;24&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
@@ -226,19 +227,19 @@
               <div class="chapter-gallery" aria-label="Скриншоты сайта о Клоде Моне">
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/monet-home.webp" aria-label="Открыть скриншот «Сайт о Клоде Моне»">
-                    <img src="assets/portfolio/monet-home.webp" width="1902" height="1079" loading="lazy" decoding="async" alt="Первый экран сайта о Клоде Моне с портретом художника">
+                    <img data-src="assets/portfolio/monet-home.webp" width="1902" height="1079" decoding="async" alt="Первый экран сайта о Клоде Моне с портретом художника">
                   </a>
                   <figcaption>Сайт о Клоде Моне</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/monet-gallery.webp" aria-label="Открыть скриншот «Галерея картин»">
-                    <img src="assets/portfolio/monet-gallery.webp" width="1904" height="1013" loading="lazy" decoding="async" alt="Галерея избранных картин Клода Моне">
+                    <img data-src="assets/portfolio/monet-gallery.webp" width="1904" height="1013" decoding="async" alt="Галерея избранных картин Клода Моне">
                   </a>
                   <figcaption>Галерея картин</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/monet-biography.webp" aria-label="Открыть скриншот «О художнике»">
-                    <img src="assets/portfolio/monet-biography.webp" width="1903" height="903" loading="lazy" decoding="async" alt="Раздел о жизни художника с фотографией и биографией">
+                    <img data-src="assets/portfolio/monet-biography.webp" width="1903" height="903" decoding="async" alt="Раздел о жизни художника с фотографией и биографией">
                   </a>
                   <figcaption>О художнике</figcaption>
                 </figure>
@@ -247,7 +248,7 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">14&nbsp;990–<wbr>29&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">14&nbsp;990&nbsp;–<wbr>&nbsp;29&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
@@ -276,19 +277,19 @@
               <div class="chapter-gallery" aria-label="Примеры сайта и бота для автосервиса">
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/garage-home.webp" aria-label="Открыть скриншот «Сайт автосервиса»">
-                    <img src="assets/portfolio/garage-home.webp" width="1902" height="1079" loading="lazy" decoding="async" alt="Первый экран демо-сайта автосервиса «Гараж»">
+                    <img data-src="assets/portfolio/garage-home.webp" width="1902" height="1079" decoding="async" alt="Первый экран демо-сайта автосервиса «Гараж»">
                   </a>
                   <figcaption>Сайт автосервиса</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/packages-telegram-bot.jpg" aria-label="Открыть скриншот «Telegram-бот»">
-                    <img src="assets/portfolio/packages-telegram-bot.jpg" width="616" height="922" loading="lazy" decoding="async" alt="Telegram-бот автосервиса «ГАРАЖ» с кнопкой «Новые заявки»">
+                    <img data-src="assets/portfolio/packages-telegram-bot.jpg" width="616" height="922" decoding="async" alt="Telegram-бот автосервиса «ГАРАЖ» с кнопкой «Новые заявки»">
                   </a>
                   <figcaption>Telegram-бот</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-actions.jpg" aria-label="Открыть скриншот «Кнопки действий»">
-                    <img class="bot-actions-screenshot" src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" loading="lazy" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
+                    <img class="bot-actions-screenshot" data-src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
                   </a>
                   <figcaption>Кнопки действий</figcaption>
                 </figure>
@@ -297,7 +298,7 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Фиксированная цена</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount">19&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">19&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
@@ -316,10 +317,16 @@
             </div>
           </div>
           <button type="button" class="service-arrow service-arrow-prev" data-service-step="-1" aria-label="Предыдущая услуга" aria-controls="service-chapters" hidden>
-            <span class="service-arrow-icon" aria-hidden="true"></span>
+            <svg class="service-arrow-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="28" cy="28" r="27" pathLength="100"/>
+              <path d="M12 28H44 M35 19L44 28L35 37"/>
+            </svg>
           </button>
           <button type="button" class="service-arrow service-arrow-next" data-service-step="1" aria-label="Следующая услуга" aria-controls="service-chapters" hidden>
-            <span class="service-arrow-icon" aria-hidden="true"></span>
+            <svg class="service-arrow-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="28" cy="28" r="27" pathLength="100"/>
+              <path d="M12 28H44 M35 19L44 28L35 37"/>
+            </svg>
           </button>
           <span class="visually-hidden" role="status" data-service-status></span>
         </div>
@@ -393,6 +400,10 @@
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title" data-scroll-reveal>
+      <div class="contact-backdrop" aria-hidden="true" data-reveal-content>
+        <img src="assets/nodstar-silver.webp" width="1355" height="1355" alt="" loading="lazy" decoding="async">
+        <span class="contact-light"></span>
+      </div>
       <div class="contact-layout frame" data-reveal-content>
         <div class="contact-copy">
           <h2 id="contact-title" data-reveal-trigger>Свяжитесь <span>с нами</span></h2>
@@ -465,9 +476,14 @@
       <nav class="site-footer-nav" aria-label="Навигация в подвале">
         <a href="#services">Услуги</a>
         <a href="#how-we-work">Как мы работаем</a>
-        <a href="https://t.me/nodstarr">Написать в Telegram</a>
-        <a href="#top"><span aria-hidden="true">↑</span> Наверх</a>
+        <a href="https://t.me/nodstarr"><span>Написать в </span>Telegram</a>
       </nav>
+      <a class="footer-top" href="#top">
+        Наверх
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 17V3M4.5 8.5 10 3l5.5 5.5"/>
+        </svg>
+      </a>
     </div>
   </footer>
 

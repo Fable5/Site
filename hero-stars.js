@@ -183,7 +183,7 @@
   }
 
   function schedule() {
-    if (visible && !frame) frame = requestAnimationFrame(render);
+    if (visible && width && !frame) frame = requestAnimationFrame(render);
   }
 
   function resize() {
@@ -193,8 +193,10 @@
     focalLength = Math.max(1, width * .58, height * .48);
     brightest = placeBrightStars();
     const resolution = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.max(1, Math.round(width * resolution));
-    canvas.height = Math.max(1, Math.round(height * resolution));
+    const pixelWidth = Math.max(1, Math.round(width * resolution));
+    const pixelHeight = Math.max(1, Math.round(height * resolution));
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     context.setTransform(resolution, 0, 0, resolution, 0, 0);
     lastDraw = 0;
     schedule();
@@ -234,5 +236,4 @@
     }
     schedule();
   }).observe(screen);
-  resize();
 })();

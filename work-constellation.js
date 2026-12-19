@@ -9,7 +9,7 @@
 
   const track = section.querySelector('.work-constellation');
   const markers = [...track.querySelectorAll('.work-process-star')];
-  const headings = [...track.querySelectorAll('.work-process-copy h3')];
+  const steps = [...track.querySelectorAll('.work-process-step')];
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const verticalLayout = matchMedia('(width < 480px), (max-width: 680px) and (height > 540px)');
   const cycleDuration = 3.6;
@@ -113,8 +113,8 @@
     }
   }
 
-  function clearHeadingLight() {
-    headings.forEach(heading => heading.style.removeProperty('--spark-light'));
+  function clearStepLight() {
+    steps.forEach(step => step.style.removeProperty('--spark-light'));
   }
 
   function contactLight(progress, index, contact) {
@@ -154,7 +154,7 @@
       const flare = contactLight(pulse, index, links[index - 1]?.contact ?? 0);
       glow(x, y, size * (1.52 + .45 * flare), .3 + .34 * flare);
       drawNodstarStar(context, x, y, size * (1 + .12 * flare), yaw, pitch, roll, starColor, .9 + .1 * flare);
-      headings[index].style.setProperty('--spark-light', flare.toFixed(3));
+      steps[index].style.setProperty('--spark-light', flare.toFixed(3));
       context.globalAlpha = 1;
     });
   }
@@ -178,7 +178,7 @@
   }
 
   function schedule() {
-    if (visible && !reduceMotion.matches && !frame) frame = requestAnimationFrame(render);
+    if (visible && anchors.length && !reduceMotion.matches && !frame) frame = requestAnimationFrame(render);
   }
 
   function resize() {
@@ -198,6 +198,8 @@
     canvas.height = Math.max(1, Math.round(height * resolution));
     context.setTransform(resolution, 0, 0, resolution, 0, 0);
     draw(start ? (performance.now() - start) / 1000 : 0, reduceMotion.matches);
+    track.classList.add('has-sky');
+    schedule();
   }
 
   function resetPointer() {
@@ -216,21 +218,26 @@
     frame = start = lastDraw = 0;
     pointer.x = pointer.y = 0;
     resetPointer();
-    draw(0, reduceMotion.matches);
+    if (anchors.length) draw(0, reduceMotion.matches);
     schedule();
   });
 
+  // Let the canvas share the section's reveal transform before measuring the stars.
   canvas.hidden = false;
-  resize();
-  track.classList.add('has-sky');
-  new ResizeObserver(resize).observe(section);
+  const layout = new ResizeObserver(resize);
+  const prepare = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    prepare.disconnect();
+    layout.observe(section);
+  }, { rootMargin: '320px 0px' });
+  prepare.observe(section);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) {
       cancelAnimationFrame(frame);
       frame = start = lastDraw = 0;
       resetPointer();
-      clearHeadingLight();
+      clearStepLight();
       if (backgroundGlow) backgroundGlow.style.opacity = '0';
     }
     schedule();

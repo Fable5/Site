@@ -263,7 +263,9 @@ function initServiceStarAttraction(section, reduceMotion) {
     for (const star of stars) {
       const dx = inside ? x - star.left : 0;
       const dy = inside ? y - star.top : 0;
-      const pull = Math.min(.18, 64 / Math.max(1, Math.hypot(dx, dy)));
+      const distance = Math.hypot(dx, dy);
+      const pull = Math.min(.18, 64 / Math.max(1, distance));
+      star.element.classList.toggle('is-near', Boolean(inside && distance < 145));
       star.targetX = dx * pull;
       star.targetY = dy * pull;
     }
@@ -313,7 +315,19 @@ function initServiceStarAttraction(section, reduceMotion) {
   resize();
 }
 
+function trackTouchPress(button) {
+  function updatePress(event) {
+    if (event.isPrimary && event.pointerType !== 'mouse') {
+      button.toggleAttribute('data-pressing', event.type === 'pointerdown');
+    }
+  }
+  for (const event of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(event, updatePress);
+  }
+}
+
 function initDemoStars(section) {
+  section.querySelectorAll('.chapter-demo-link').forEach(trackTouchPress);
   const stars = section.querySelector('.chapter-demo-stars');
   const observer = new IntersectionObserver(([entry]) => {
     stars.classList.toggle('is-visible', !stars.hidden && entry.intersectionRatio >= .5);
@@ -407,7 +421,25 @@ function initServiceChapters() {
     });
   }
 
+  function loadGallery(gallery) {
+    for (const image of gallery.querySelectorAll('img[data-src]')) {
+      image.src = image.dataset.src;
+      image.removeAttribute('data-src');
+    }
+  }
+
+  // Warm desktop galleries when the tabs come into view. Compact layouts load on demand.
+  if (!compactServices.matches && !navigator.connection?.saveData && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!compactServices.matches) galleries.forEach(loadGallery);
+    });
+    observer.observe(list);
+  }
+
   function select(next) {
+    loadGallery(galleries[next]);
     requested = next;
     if (!transition && requested !== active) show(requested);
   }
@@ -541,6 +573,75 @@ function initPriceDetails(section, reduceMotion) {
     line: point.closest('.price-map-branch')?.querySelector('.price-map-line'),
   }));
   const core = map.querySelector('.price-map-core');
+  const branches = [...map.querySelectorAll('.price-map-branch')];
+  const signal = document.createElement('span');
+  signal.className = 'price-map-pulse';
+  let highlighted;
+  let pulses = [];
+
+  function stopPulse() {
+    pulses.forEach(animation => animation.cancel());
+    pulses = [];
+    signal.remove();
+  }
+
+  function clearHighlight() {
+    if (!highlighted) return;
+    highlighted.button.classList.remove('is-lit');
+    highlighted.branch.classList.remove('is-lit');
+    highlighted = null;
+    stopPulse();
+  }
+
+  function highlight(button, branch) {
+    clearHighlight();
+    highlighted = { button, branch };
+    button.classList.add('is-lit');
+    branch.classList.add('is-lit');
+    if (reduceMotion.matches || !signal.animate) return;
+
+    // Ride the drifting branch without replacing its transform or entrance signal.
+    branch.querySelector('.price-map-line').append(signal);
+    pulses = [
+      signal.animate([
+        { transform: 'translateX(0)', opacity: 0 },
+        { opacity: 1, offset: .24 },
+        { opacity: 1, offset: .88 },
+        { transform: 'translateX(100%)', opacity: 0 },
+      ], { duration: 540, easing: 'cubic-bezier(.28,.55,.42,1)' }),
+      core.animate([
+        { transform: 'scale(1)' }, { transform: 'scale(1.09)', offset: .35 }, { transform: 'scale(1)' },
+      ], { duration: 430, easing: 'ease-out' }),
+      branch.querySelector('.price-map-node').animate([
+        { scale: 1 }, { scale: 1.13 }, { scale: 1 },
+      ], { delay: 370, duration: 300, easing: 'ease-out' }),
+    ];
+  }
+
+  function bindPriceSteps() {
+    breakdown.querySelectorAll('.price-details-list li').forEach((item, index) => {
+      const branch = branches[index];
+      if (!branch) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'price-step';
+      button.append(...item.childNodes);
+      item.append(button);
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') highlight(button, branch);
+      });
+      button.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && highlighted?.button === button && !button.matches(':focus-visible')) clearHighlight();
+      });
+      button.addEventListener('focus', () => {
+        if (button.matches(':focus-visible')) highlight(button, branch);
+      });
+      button.addEventListener('blur', () => {
+        if (highlighted?.button === button) clearHighlight();
+      });
+      button.addEventListener('click', () => highlight(button, branch));
+    });
+  }
   const page = document.documentElement;
   let trigger;
   let returnFrame = 0;
@@ -612,6 +713,7 @@ function initPriceDetails(section, reduceMotion) {
   }
 
   function resetPresentation() {
+    clearHighlight();
     revealObserver.unobserve(map);
     mapVisible = false;
     stopDrift();
@@ -670,17 +772,7 @@ function initPriceDetails(section, reduceMotion) {
     returnFrame = requestAnimationFrame(returnToServices);
   }
 
-  for (const button of [...triggers, closeButton]) {
-    function updatePress(event) {
-      if (event.isPrimary && event.pointerType !== 'mouse') {
-        button.toggleAttribute('data-pressing', event.type === 'pointerdown');
-      }
-    }
-
-    for (const event of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(event, updatePress);
-    }
-  }
+  [...triggers, closeButton].forEach(trackTouchPress);
 
   for (const button of triggers) {
     const chapter = button.closest('.service-chapter');
@@ -700,11 +792,10 @@ function initPriceDetails(section, reduceMotion) {
       title.textContent = copy.dataset.title || chapter.querySelector('h2').textContent.trim();
       kind.textContent = chapter.querySelector('.chapter-price-label').textContent;
       const price = chapter.querySelector('.chapter-price-amount');
-      amount.textContent = price.classList.contains('chapter-price-range')
-        ? 'от\u00a0' + price.textContent.replace('–', ' до\u00a0')
-        : price.textContent;
+      amount.replaceChildren(...price.cloneNode(true).childNodes);
       contactLink.textContent = copy.dataset.action;
       breakdown.replaceChildren(copy.content.cloneNode(true));
+      bindPriceSteps();
       details.hidden = false;
       revealObserver.observe(map);
       title.focus({ preventScroll: true });
@@ -718,6 +809,7 @@ function initPriceDetails(section, reduceMotion) {
   });
   reduceMotion.addEventListener('change', (event) => {
     if (event.matches) {
+      stopPulse();
       if (returnFrame) finishReturn();
       else stopDrift();
     } else if (mapVisible && !returnFrame) resumeDrift();
@@ -726,6 +818,23 @@ function initPriceDetails(section, reduceMotion) {
     if (mapVisible && !returnFrame) resumeDrift();
   }).observe(map);
   return close;
+}
+
+function initContactLight() {
+  const section = document.querySelector('#contact');
+  const light = section.querySelector('.contact-light');
+  const motion = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+  const reset = () => light.style.removeProperty('transform');
+  section.addEventListener('pointermove', event => {
+    if (!motion.matches || event.pointerType !== 'mouse') return;
+    const bounds = section.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    light.style.transform = `translate(${x * 85}%, ${y * 48}%)`;
+  }, { passive: true });
+  section.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  motion.addEventListener('change', reset);
 }
 
 function initContactSparks() {
@@ -831,5 +940,6 @@ initSiteHeader();
 initServiceChapters();
 initGalleryPreview();
 initSectionReveals();
+initContactLight();
 initContactSparks();
 initContactQr();

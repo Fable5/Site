@@ -282,7 +282,7 @@
     else if (facesCamera(back[0], normal([0, 0], -1))) surface = rear;
     else return;
 
-    let gradient = finish.band;
+    let gradient = solid.silver ? finish.band : null;
     if (!solid.silver) {
       const xs = surface.map((point) => point.x), ys = surface.map((point) => point.y);
       gradient = context.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
@@ -468,6 +468,7 @@
   function drawEffects(bodies, view, project, glow, armOpacity) {
     effectContext.clearRect(0, 0, size, size);
     drawGlow(view, project, glow);
+    if (!armOpacity) return;
     effectContext.save();
     effectContext.globalAlpha = armOpacity;
     effectContext.translate(0, size * .015);
@@ -488,15 +489,17 @@
     const armOpacity = phase(ms, 45, 370);
     const spark = phase(ms, 550, 688) - phase(ms, 688, 1120);
     const glow = .18 + .44 * approach + .82 * spark;
-    const reflection = stripLight(ms);
-    const finish = silverFinish(view, camera.project(starView(0, 0, 19 * glow)), spark);
-
-    const bodies = [
-      { model: projectSolid(solids[0], view, angle, spread, lift, 1), glow: 0 },
-      { model: projectSolid(solids[1], view, angle, spread, -lift, 1), glow: 0 },
-      { model: projectSolid(solids[2], starView, angle - .58 * approach, 0, 19 * glow,
-        1 + 3.75 * approach + .32 * spark), glow },
-    ];
+    const reflection = armOpacity && stripLight(ms);
+    const finish = armOpacity && silverFinish(view, camera.project(starView(0, 0, 19 * glow)), spark);
+    const bodies = [];
+    if (armOpacity) {
+      bodies.push(
+        { model: projectSolid(solids[0], view, angle, spread, lift, 1), glow: 0 },
+        { model: projectSolid(solids[1], view, angle, spread, -lift, 1), glow: 0 },
+      );
+    }
+    bodies.push({ model: projectSolid(solids[2], starView, angle - .58 * approach, 0, 19 * glow,
+      1 + 3.75 * approach + .32 * spark), glow });
 
     drawEffects(bodies, starView, camera.project, glow, armOpacity);
     context.save();
@@ -546,7 +549,23 @@
     }
 
     const reduced = reduceMotion.matches;
-    const elapsed = reduced ? playbackDuration : Math.min(playbackDuration, Math.max(0, now - introStarted));
+    // Keep the opening pose and the CSS entrance on one clock during slow startup frames.
+    const delta = Math.max(0, now - previousTick);
+    previousTick = now;
+    if (introAnimations.length && elapsed < 720 && delta < 2000) {
+      elapsed += Math.min(delta, 50);
+    } else {
+      elapsed += delta;
+    }
+    elapsed = reduced ? playbackDuration : Math.min(playbackDuration, elapsed);
+    if (introAnimations.length) {
+      for (const animation of introAnimations) {
+        if (animation.playState === 'idle') continue;
+        animation.currentTime = elapsed;
+        if (elapsed >= 720) animation.play();
+      }
+      if (elapsed >= 720) introAnimations = [];
+    }
     const reveal = phase(elapsed, 720, 1850);
     if (resized || reveal !== orbitProgress) {
       orbitProgress = reveal;
@@ -584,9 +603,16 @@
     scheduleRender();
   }
 
-  const introStarted = performance.now();
+  let previousTick = performance.now();
+  let elapsed = 0;
+  let introAnimations = [];
   hero.classList.add('has-hero-animation');
   render();
+  if (!reduceMotion.matches && hero.getAnimations) {
+    introAnimations = hero.getAnimations({ subtree: true })
+      .filter(animation => animation.animationName?.startsWith('hero-'));
+    for (const animation of introAnimations) animation.pause();
+  }
   // The static orbit also needs the loaded font when motion is reduced.
   document.fonts.ready.then(() => {
     orbitProgress = -1;
