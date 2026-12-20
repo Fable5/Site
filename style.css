@@ -2399,6 +2399,72 @@ html.price-details-returning { scroll-snap-type: none; }
   background-color: var(--ink);
 }
 
+.analytics-settings {
+  display: block;
+  margin: 0 auto;
+  padding: 12px 16px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: #bbb;
+  font: 500 .875rem var(--font-sans);
+  cursor: pointer;
+}
+.analytics-settings:hover { color: var(--highlight); }
+#analytics-choice:not([hidden]) {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+  margin-inline: auto;
+  width: min(775px, 100% - 24px);
+  max-height: 85dvh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 18px;
+  color: #eee;
+  box-shadow: 0 6px 28px #0008;
+  font: 500 .9rem/1.4 var(--font-sans);
+}
+#analytics-choice a { color: var(--highlight); text-underline-offset: 3px; }
+#analytics-choice button {
+  min-height: 44px;
+  padding: 6px 14px;
+  color: #fff;
+  background: #222;
+  border: 1px solid #777;
+  border-radius: 24px;
+  cursor: pointer;
+  font: 650 .9rem var(--font-sans);
+}
+#analytics-choice button:hover { border-color: var(--highlight); }
+#analytics-choice button[value="yes"] { background: var(--accent); color: #000; border-color: var(--accent); }
+#analytics-choice button:focus-visible { outline-color: white; }
+@media (width < 1140px), (height < 680px) {
+  #analytics-choice:not([hidden], .from-settings) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+@media (width < 660px) {
+  #analytics-choice:not([hidden]) { grid-template-columns: repeat(2, 1fr); padding: 12px; }
+  #analytics-choice p { grid-column: 1 / -1; }
+}
+@media (width < 1140px) and (orientation: portrait) {
+  #analytics-choice:not([hidden], .from-settings) ~ main .hero {
+    --hero-viewport: calc(var(--section-viewport) - 142px);
+  }
+}
+
 .service-directory {
   display: flex;
   justify-content: center;
