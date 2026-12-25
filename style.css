@@ -914,7 +914,7 @@ img { display: block; max-width: 100%; }
 
 .chapter-title-qualifier { font-size: .52em; }
 
-.chapter-title-bot { font-size: min(15cqi, 5rem); }
+#chapter-bot .chapter-title-accent { font-size: min(1em, 22cqi); }
 
 .chapter-turnkey {
   justify-self: end;
@@ -2833,7 +2833,8 @@ html.price-details-returning { scroll-snap-type: none; }
     font-size: clamp(1.5rem, 12.5cqi, 2.75rem);
   }
   #chapter-portfolio .chapter-copy h2 { gap: 0; }
-  .chapter-title-bot, .chapter-turnkey { grid-column: 1 / -1; }
+  #chapter-bot h2 { grid-template-columns: auto; }
+  .chapter-turnkey { grid-column: 1 / -1; }
   .chapter-turnkey {
     font-size: .85em;
     margin-block-start: -.18em;
