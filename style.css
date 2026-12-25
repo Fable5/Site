@@ -897,6 +897,8 @@ img { display: block; max-width: 100%; }
 
 .chapter-copy h2 {
   display: grid;
+  width: fit-content;
+  max-width: 100%;
   justify-items: start;
   gap: .115em;
   margin-bottom: clamp(13px, 1.2vw, 18px);
@@ -915,12 +917,14 @@ img { display: block; max-width: 100%; }
 .chapter-title-bot { font-size: min(15cqi, 5rem); }
 
 .chapter-turnkey {
-  margin-block: -.12em .08em;
+  justify-self: end;
+  margin-block: -.3em .08em;
+  margin-inline-end: .1em;
   color: #ffad7d;
-  font: 700 clamp(1.7rem, 15cqi, 4.5rem) / 1 Caveat, "Segoe Print", cursive;
+  font: 700 min(.6em, 15cqi, 4.5rem) / 1 Caveat, "Segoe Print", cursive;
   letter-spacing: normal;
   text-transform: none;
-  transform: rotate(-5deg);
+  transform: rotate(-6deg);
 }
 
 #chapter-portfolio .chapter-title-accent { font-size: .61em; }
@@ -2824,12 +2828,16 @@ html.price-details-returning { scroll-snap-type: none; }
   .service-tabs button { font-size: clamp(.75rem, 2.25vw, 1rem); }
   .service-star-set .service-star:nth-child(1) { --star-x: 5%; --star-y: 30%; }
   .chapter-copy h2 {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: auto auto;
     align-items: baseline;
     font-size: clamp(1.5rem, 12.5cqi, 2.75rem);
   }
   #chapter-portfolio .chapter-copy h2 { gap: 0; }
+  .chapter-title-bot, .chapter-turnkey { grid-column: 1 / -1; }
+  .chapter-turnkey {
+    font-size: .85em;
+    margin-block-start: -.18em;
+  }
   .chapter-copy .chapter-question { margin-bottom: .3em; }
   .chapter-price { align-self: start; }
   .chapter-price-row { gap: 0; }
