@@ -881,6 +881,17 @@ img { display: block; max-width: 100%; }
 
 .chapter-title-qualifier { font-size: .52em; }
 
+.chapter-title-bot { font-size: min(15cqi, 5rem); }
+
+.chapter-turnkey {
+  margin-block: -.12em .08em;
+  color: #ffad7d;
+  font: 700 clamp(1.7rem, 15cqi, 4.5rem) / 1 Caveat, "Segoe Print", cursive;
+  letter-spacing: normal;
+  text-transform: none;
+  transform: rotate(-5deg);
+}
+
 #chapter-portfolio .chapter-title-accent { font-size: .61em; }
 
 .chapter-copy p {
@@ -1094,6 +1105,14 @@ html:has(.gallery-preview[open]) { overflow: hidden; }
 
 .chapter-price-row:has(.chapter-demo-link) { padding-block-end: 24px; }
 
+.chapter-launch {
+  max-width: 34ch;
+  color: var(--muted-on-dark);
+  font-size: clamp(.9rem, 1.05vw, 1.08rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
 .chapter-demo-link {
   position: relative;
   display: inline-flex;
@@ -1280,7 +1299,7 @@ html.price-details-returning { scroll-snap-type: none; }
 
 .price-details-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
     "map heading"
@@ -1491,12 +1510,20 @@ html.price-details-returning { scroll-snap-type: none; }
   grid-template-columns: 2rem minmax(0, 1fr);
   align-items: baseline;
   column-gap: .7rem;
-  padding: clamp(9px, 1vw, 14px) 0;
+  padding: clamp(9px, .8vw, 13px) 0;
   border-bottom: 1px solid rgb(255 185 144 / 20%);
   color: #e7dcd5;
-  font-size: clamp(1rem, 1.42vw, 1.28rem);
-  font-weight: 600;
-  line-height: 1.43;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.price-details-list strong {
+  display: block;
+  margin-bottom: .12em;
+  color: var(--paper);
+  font-size: 1.12em;
 }
 
 .price-details-list li::before {
