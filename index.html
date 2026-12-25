@@ -3,24 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="НОДСТАР — сайты и Telegram-боты под ключ для бизнеса. Поможем с доменом и хостингом, настроим приём заявок и проведём вас через все этапы запуска.">
   <meta name="theme-color" content="#000000">
-  <title>НОДСТАР — веб-студия</title>
-  <link rel="stylesheet" href="style.css?v=turnkey">
-  <script src="hero-motion.js?v=header-visible-on-load" defer></script>
+  <title>Разработка сайтов и Telegram-ботов для бизнеса — НОДСТАР</title>
+  <meta name="description" content="Создаём сайты и Telegram-боты под ключ для бизнеса. Помогаем с доменом, хостингом и запуском. Сайт и бот вместе за 19 990 ₽. Работаем по всей России.">
+  <link rel="canonical" href="https://nodstar.ru/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="НОДСТАР">
+  <meta property="og:url" content="https://nodstar.ru/">
+  <meta property="og:title" content="Разработка сайтов и Telegram-ботов для бизнеса — НОДСТАР">
+  <meta property="og:description" content="Создаём сайты и Telegram-боты под ключ для бизнеса. Помогаем с доменом, хостингом и запуском. Сайт и бот вместе за 19 990 ₽. Работаем по всей России.">
+  <meta property="og:image" content="https://nodstar.ru/assets/nodstar-share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="НОДСТАР — сайты и Telegram-боты для бизнеса">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://nodstar.ru/#studio",
+    "name": "НОДСТАР",
+    "url": "https://nodstar.ru/",
+    "logo": "https://nodstar.ru/assets/nodstar-silver.webp",
+    "telephone": "+79096626211",
+    "email": "nodstarcorp@gmail.com",
+    "areaServed": {
+      "@type": "Country",
+      "name": "Россия"
+    }
+  }
+  </script>
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=analytics-turnkey">
+  <script defer src="/analytics.js"></script>
+  <script src="hero-motion.js?v=intro" defer></script>
   <script src="star-mesh.js" defer></script>
-  <script src="hero-stars.js" defer></script>
-  <script src="work-constellation.js?v=viewport-sections" defer></script>
-  <script src="script.js?v=repeat-reveal" defer></script>
+  <script src="hero-stars.js?v=intro" defer></script>
+  <script src="work-constellation.js?v=on-approach" defer></script>
+  <script src="script.js?v=gallery-load" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">К содержанию</a>
   <div class="site-top">
     <header class="site-header frame">
       <nav class="site-nav" aria-label="Навигация по сайту">
-        <a href="#services">Услуги</a>
-        <a href="#how-we-work">Как мы работаем</a>
-        <a href="#contact">Связаться</a>
+        <a class="wordmark" href="#top" aria-label="НОДСТАР, наверх">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">НОДСТАР</span>
+        </a>
+        <a class="nav-link" href="#services">Услуги</a>
+        <a class="nav-link" href="#how-we-work">Как мы работаем</a>
+        <a class="nav-contact" href="#contact">Связаться</a>
       </nav>
     </header>
   </div>
@@ -30,18 +66,17 @@
       <div class="hero-screen">
         <canvas class="hero-stars" aria-hidden="true"></canvas>
         <div class="hero-layout frame">
-          <h1 class="visually-hidden" id="hero-title">НОДСТАР</h1>
 
           <div class="hero-stage">
             <div class="hero-copy">
               <span class="hero-copy-brand">НОДСТАР</span>
-              <h2 class="hero-copy-title">
+              <h1 class="hero-copy-title" id="hero-title">
                 <span>Сайты и</span>
                 <span>Telegram‑боты</span>
                 <span class="hero-copy-accent">под ключ</span>
-              </h2>
+              </h1>
               <p class="hero-copy-description">От разработки до запуска. Настроим всё необходимое и поможем разобраться с техническими вопросами.</p>
-              <a class="hero-contact-link" href="#contact">Контакты</a>
+              <a class="hero-contact-link project-link" href="#contact">Обсудить проект</a>
             </div>
 
             <div class="hero-art">
@@ -63,10 +98,9 @@
               </div>
 
               <ol class="hero-words" role="list">
-                <li class="hero-word">разработка</li>
-                <li class="hero-word hero-word-long">автоматизация</li>
-                <li class="hero-word hero-word-short">дизайн</li>
-                <li class="hero-word hero-word-short">НОДСТАР</li>
+                <li>разработка</li>
+                <li>автоматизация</li>
+                <li>дизайн</li>
               </ol>
             </div>
           </div>
@@ -123,19 +157,19 @@
               <div class="chapter-gallery" aria-label="Скриншоты Telegram-бота автомастерской">
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-actions.jpg" aria-label="Открыть скриншот «Кнопки действий»">
-                    <img class="bot-actions-screenshot" src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" loading="lazy" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
+                    <img class="bot-actions-screenshot" data-src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
                   </a>
                   <figcaption>Кнопки действий</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-menu.jpg" aria-label="Открыть скриншот «Меню бота»">
-                    <img src="assets/portfolio/autoservice-bot-menu.jpg" width="931" height="1280" loading="lazy" decoding="async" alt="Приветственный экран Telegram-бота автомастерской">
+                    <img data-src="assets/portfolio/autoservice-bot-menu.jpg" width="931" height="1280" decoding="async" alt="Приветственный экран Telegram-бота автомастерской">
                   </a>
                   <figcaption>Меню бота</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-requests.jpg" aria-label="Открыть скриншот «Список заявок»">
-                    <img src="assets/portfolio/autoservice-bot-requests.jpg" width="614" height="1280" loading="lazy" decoding="async" alt="Список заявок и их статусы в Telegram-боте автомастерской">
+                    <img data-src="assets/portfolio/autoservice-bot-requests.jpg" width="614" height="1280" decoding="async" alt="Список заявок и их статусы в Telegram-боте автомастерской">
                   </a>
                   <figcaption>Список заявок</figcaption>
                 </figure>
@@ -144,19 +178,19 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">9&nbsp;990–<wbr>14&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">9&nbsp;990&nbsp;–<wbr>&nbsp;14&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <p class="chapter-launch">Проведём вас через все этапы запуска, даже если вы впервые заказываете бота.</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
               </div>
-              <template class="price-details-copy">
+              <template class="price-details-copy" data-action="Обсудить бота">
                 <ol class="price-details-list" role="list">
-                  <li><div><strong>Сценарий и меню</strong> Продумываем диалог, добавляем услуги и ответы на частые вопросы.</div></li>
-                  <li><div><strong>Приём заявок</strong> Настраиваем передачу заявок из бота и проверяем, что они доходят до вас.</div></li>
-                  <li><div><strong>Размещение и запуск</strong> Помогаем выбрать хостинг, запускаем бота в Telegram и передаём доступы.</div></li>
-                  <li><div><strong>Помощь с уведомлением</strong> Если потребуется, поможем подготовить технические сведения о боте для уведомления Роскомнадзора.</div></li>
+                  <li><span><strong>Сценарий и меню</strong> Продумываем диалог, добавляем услуги и ответы на частые вопросы.</span></li>
+                  <li><span><strong>Приём заявок</strong> Настраиваем передачу заявок из бота и проверяем, что они доходят до вас.</span></li>
+                  <li><span><strong>Размещение и запуск</strong> Помогаем выбрать хостинг, запускаем бота в Telegram и передаём доступы.</span></li>
+                  <li><span><strong>Помощь с уведомлением</strong> Если потребуется, поможем подготовить технические сведения о боте для уведомления Роскомнадзора.</span></li>
                 </ol>
                 <p class="price-details-note">Цена зависит от функций бота. Условия оплаты хостинга согласуем до начала работ.</p>
               </template>
@@ -184,7 +218,7 @@
                   <figcaption>Примеры работ</figcaption>
                 </figure>
                 <figure class="chapter-card">
-                  <a class="chapter-media" href="assets/portfolio/garage-booking.webp" aria-label="Открыть скриншот «Форма записи»">
+                  <a class="chapter-media booking-preview" href="assets/portfolio/garage-booking.webp" aria-label="Открыть скриншот «Форма записи»">
                     <img src="assets/portfolio/garage-booking.webp" width="1902" height="1077" loading="lazy" decoding="async" alt="Контакты автосервиса и демонстрационная форма записи">
                   </a>
                   <figcaption>Форма записи</figcaption>
@@ -194,7 +228,7 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">11&nbsp;990–<wbr>24&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">11&nbsp;990&nbsp;–<wbr>&nbsp;24&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <p class="chapter-launch">Проведём вас через все этапы запуска, даже если вы впервые заказываете сайт.</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
@@ -202,12 +236,12 @@
                 </button>
                 <a class="chapter-demo-link" href="https://fable5.github.io/autoservice-demo/" target="_blank" rel="noopener" aria-label="Смотреть демо автосервиса «Гараж» в новой вкладке">Смотреть демо</a>
               </div>
-              <template class="price-details-copy">
+              <template class="price-details-copy" data-action="Обсудить сайт">
                 <ol class="price-details-list" role="list">
-                  <li><div><strong>Дизайн и разработка</strong> Продумываем структуру и дизайн сайта, размещаем услуги, примеры работ и контакты.</div></li>
-                  <li><div><strong>Адаптация и приём заявок</strong> Адаптируем сайт для телефонов и компьютеров, настраиваем и проверяем форму заявки.</div></li>
-                  <li><div><strong>Домен и хостинг</strong> Помогаем зарегистрировать домен и выбрать хостинг. Настраиваем HTTPS.</div></li>
-                  <li><div><strong>Сопровождение запуска</strong> Поможем подготовить технические сведения о сайте для уведомления Роскомнадзора, если оно требуется. Публикуем сайт и передаём доступы.</div></li>
+                  <li><span><strong>Дизайн и разработка</strong> Продумываем структуру и дизайн сайта, размещаем услуги, примеры работ и контакты.</span></li>
+                  <li><span><strong>Адаптация и приём заявок</strong> Адаптируем сайт для телефонов и компьютеров, настраиваем и проверяем форму заявки.</span></li>
+                  <li><span><strong>Домен и хостинг</strong> Помогаем зарегистрировать домен и выбрать хостинг. Настраиваем HTTPS.</span></li>
+                  <li><span><strong>Сопровождение запуска</strong> Поможем подготовить технические сведения о сайте для уведомления Роскомнадзора, если оно требуется. Публикуем сайт и передаём доступы.</span></li>
                 </ol>
                 <p class="price-details-note">Цена зависит от дополнений — калькулятора, записи, квизов и карт. Условия оплаты домена и хостинга согласуем до начала работ.</p>
               </template>
@@ -224,28 +258,28 @@
               <div class="chapter-gallery" aria-label="Скриншоты сайта о Клоде Моне">
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/monet-home.webp" aria-label="Открыть скриншот «Сайт о Клоде Моне»">
-                    <img src="assets/portfolio/monet-home.webp" width="1902" height="1079" loading="lazy" decoding="async" alt="Первый экран сайта о Клоде Моне с портретом художника">
+                    <img data-src="assets/portfolio/monet-home.webp" width="1902" height="1079" decoding="async" alt="Первый экран сайта о Клоде Моне с портретом художника">
                   </a>
                   <figcaption>Сайт о Клоде Моне</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/monet-gallery.webp" aria-label="Открыть скриншот «Галерея картин»">
-                    <img src="assets/portfolio/monet-gallery.webp" width="1904" height="1013" loading="lazy" decoding="async" alt="Галерея избранных картин Клода Моне">
+                    <img data-src="assets/portfolio/monet-gallery.webp" width="1904" height="1013" decoding="async" alt="Галерея избранных картин Клода Моне">
                   </a>
                   <figcaption>Галерея картин</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/monet-biography.webp" aria-label="Открыть скриншот «О художнике»">
-                    <img src="assets/portfolio/monet-biography.webp" width="1903" height="903" loading="lazy" decoding="async" alt="Раздел о жизни художника с фотографией и биографией">
+                    <img data-src="assets/portfolio/monet-biography.webp" width="1903" height="903" decoding="async" alt="Раздел о жизни художника с фотографией и биографией">
                   </a>
                   <figcaption>О художнике</figcaption>
                 </figure>
               </div>
             </div>
             <div class="chapter-price">
-              <p class="chapter-price-label">Стоимость</p>
+              <p class="chapter-price-label">Ориентир по цене</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount chapter-price-range">14&nbsp;990–<wbr>29&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">14&nbsp;990&nbsp;–<wbr>&nbsp;29&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <p class="chapter-launch">Проведём вас через все этапы запуска, даже если вы впервые заказываете сайт.</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
@@ -253,12 +287,12 @@
                 </button>
                 <a class="chapter-demo-link" href="https://nikitasolopov995-devil.github.io/monet-atelier/" target="_blank" rel="noopener" aria-label="Смотреть демо сайта о Клоде Моне в новой вкладке">Смотреть демо</a>
               </div>
-              <template class="price-details-copy">
+              <template class="price-details-copy" data-action="Обсудить портфолио">
                 <ol class="price-details-list" role="list">
-                  <li><div><strong>Дизайн портфолио</strong> Продумываем структуру сайта и собираем галерею ваших лучших работ.</div></li>
-                  <li><div><strong>О вас и ваших проектах</strong> Добавляем рассказ о вас и контакты. Адаптируем страницы для телефонов и компьютеров.</div></li>
-                  <li><div><strong>Домен и хостинг</strong> Помогаем зарегистрировать домен и выбрать хостинг. Настраиваем HTTPS.</div></li>
-                  <li><div><strong>Сопровождение запуска</strong> Поможем подготовить технические сведения о сайте для уведомления Роскомнадзора, если оно требуется. Публикуем портфолио и передаём доступы.</div></li>
+                  <li><span><strong>Дизайн портфолио</strong> Продумываем структуру сайта и собираем галерею ваших лучших работ.</span></li>
+                  <li><span><strong>О вас и ваших проектах</strong> Добавляем рассказ о вас и контакты. Адаптируем страницы для телефонов и компьютеров.</span></li>
+                  <li><span><strong>Домен и хостинг</strong> Помогаем зарегистрировать домен и выбрать хостинг. Настраиваем HTTPS.</span></li>
+                  <li><span><strong>Сопровождение запуска</strong> Поможем подготовить технические сведения о сайте для уведомления Роскомнадзора, если оно требуется. Публикуем портфолио и передаём доступы.</span></li>
                 </ol>
                 <p class="price-details-note">Цена зависит от количества проектов и дополнительных функций. Условия оплаты домена и хостинга согласуем до начала работ.</p>
               </template>
@@ -275,19 +309,19 @@
               <div class="chapter-gallery" aria-label="Примеры сайта и бота для автосервиса">
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/garage-home.webp" aria-label="Открыть скриншот «Сайт автосервиса»">
-                    <img src="assets/portfolio/garage-home.webp" width="1902" height="1079" loading="lazy" decoding="async" alt="Первый экран демо-сайта автосервиса «Гараж»">
+                    <img data-src="assets/portfolio/garage-home.webp" width="1902" height="1079" decoding="async" alt="Первый экран демо-сайта автосервиса «Гараж»">
                   </a>
                   <figcaption>Сайт автосервиса</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/packages-telegram-bot.jpg" aria-label="Открыть скриншот «Telegram-бот»">
-                    <img src="assets/portfolio/packages-telegram-bot.jpg" width="616" height="922" loading="lazy" decoding="async" alt="Telegram-бот автосервиса «ГАРАЖ» с кнопкой «Новые заявки»">
+                    <img data-src="assets/portfolio/packages-telegram-bot.jpg" width="616" height="922" decoding="async" alt="Telegram-бот автосервиса «ГАРАЖ» с кнопкой «Новые заявки»">
                   </a>
                   <figcaption>Telegram-бот</figcaption>
                 </figure>
                 <figure class="chapter-card">
                   <a class="chapter-media" href="assets/portfolio/autoservice-bot-actions.jpg" aria-label="Открыть скриншот «Кнопки действий»">
-                    <img class="bot-actions-screenshot" src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" loading="lazy" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
+                    <img class="bot-actions-screenshot" data-src="assets/portfolio/autoservice-bot-actions.jpg" width="1080" height="639" decoding="async" alt="Кнопки записи, заявок и уведомлений в Telegram-боте">
                   </a>
                   <figcaption>Кнопки действий</figcaption>
                 </figure>
@@ -296,30 +330,36 @@
             <div class="chapter-price">
               <p class="chapter-price-label">Фиксированная цена</p>
               <div class="chapter-price-row">
-                <p class="chapter-price-amount">19&nbsp;990&nbsp;₽</p>
+                <p class="chapter-price-amount">19&nbsp;990&nbsp;<span class="price-currency">₽</span></p>
                 <p class="chapter-launch">Проведём вас через все этапы запуска сайта и бота, даже если это ваш первый проект.</p>
                 <button class="price-details-trigger" type="button" aria-expanded="false" aria-controls="price-details">
                   <span class="price-details-star" aria-hidden="true"></span>
                   <span class="price-details-label">Что входит в цену?</span>
                 </button>
-                <a class="chapter-demo-link" href="https://fable5.github.io/autoservice-demo/" target="_blank" rel="noopener" aria-label="Смотреть демо автосервиса «Гараж» в новой вкладке">Смотреть демо</a>
+                <a class="chapter-demo-link" href="https://fable5.github.io/autoservice-demo/" target="_blank" rel="noopener" aria-label="Демо сайта автосервиса «Гараж» в новой вкладке">Демо сайта</a>
               </div>
-              <template class="price-details-copy">
+              <template class="price-details-copy" data-action="Обсудить пакет">
                 <ol class="price-details-list" role="list">
-                  <li><div><strong>Одностраничный сайт</strong> Создаём сайт с услугами и контактами для телефонов и компьютеров.</div></li>
-                  <li><div><strong>Telegram-бот</strong> Создаём бота для приёма заявок и проверяем, что заявки доходят до вас.</div></li>
-                  <li><div><strong>Домен и хостинг</strong> Помогаем зарегистрировать домен и выбрать хостинг. Настраиваем HTTPS.</div></li>
-                  <li><div><strong>Сопровождение запуска</strong> Поможем подготовить технические сведения о сайте и боте для уведомления Роскомнадзора, если оно требуется. Запускаем проект и передаём доступы.</div></li>
+                  <li><span><strong>Одностраничный сайт</strong> Создаём сайт с услугами и контактами для телефонов и компьютеров.</span></li>
+                  <li><span><strong>Telegram-бот</strong> Создаём бота для приёма заявок и проверяем, что заявки доходят до вас.</span></li>
+                  <li><span><strong>Домен и хостинг</strong> Помогаем зарегистрировать домен и выбрать хостинг. Настраиваем HTTPS.</span></li>
+                  <li><span><strong>Сопровождение запуска</strong> Поможем подготовить технические сведения о сайте и боте для уведомления Роскомнадзора, если оно требуется. Запускаем проект и передаём доступы.</span></li>
                 </ol>
                 <p class="price-details-note">Цена за сайт и бота фиксированная. Условия оплаты домена и хостинга согласуем до начала работ.</p>
               </template>
             </div>
           </div>
           <button type="button" class="service-arrow service-arrow-prev" data-service-step="-1" aria-label="Предыдущая услуга" aria-controls="service-chapters" hidden>
-            <span class="service-arrow-icon" aria-hidden="true"></span>
+            <svg class="service-arrow-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="28" cy="28" r="27" pathLength="100"/>
+              <path d="M12 28H44 M35 19L44 28L35 37"/>
+            </svg>
           </button>
           <button type="button" class="service-arrow service-arrow-next" data-service-step="1" aria-label="Следующая услуга" aria-controls="service-chapters" hidden>
-            <span class="service-arrow-icon" aria-hidden="true"></span>
+            <svg class="service-arrow-icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="28" cy="28" r="27" pathLength="100"/>
+              <path d="M12 28H44 M35 19L44 28L35 37"/>
+            </svg>
           </button>
           <span class="visually-hidden" role="status" data-service-status></span>
         </div>
@@ -328,8 +368,11 @@
     <section class="price-details" id="price-details" aria-labelledby="price-details-title" hidden>
       <div class="price-details-layout frame">
         <div class="price-details-content">
-          <p class="price-details-service"></p>
-          <h2 id="price-details-title" tabindex="-1">Что входит <span>в цену?</span></h2>
+          <h2 id="price-details-title" tabindex="-1" aria-describedby="price-quote"></h2>
+          <p class="price-details-quote" id="price-quote">
+            <span class="price-details-kind"></span>
+            <strong class="price-details-amount"></strong>
+          </p>
         </div>
         <div class="price-map" aria-hidden="true">
           <span class="price-map-specks">
@@ -342,11 +385,14 @@
           <span class="price-map-branch" data-node="4"><span class="price-map-line"></span><span class="price-map-node">04</span></span>
           <span class="price-map-core"></span>
         </div>
-        <div class="price-details-breakdown"></div>
-        <button class="price-details-close" type="button">
-          <span class="price-details-star" aria-hidden="true"></span>
-          <span class="price-details-label">Свернуть</span>
-        </button>
+        <div class="price-details-breakdown">
+          <h3>Что входит в цену?</h3>
+          <div class="price-details-items"></div>
+        </div>
+        <div class="price-details-actions">
+          <a class="price-contact-link project-link" href="#contact"></a>
+          <button class="price-details-close" type="button">Свернуть</button>
+        </div>
       </div>
     </section>
 
@@ -364,21 +410,21 @@
               <span class="work-process-star" aria-hidden="true"></span>
               <div class="work-process-copy">
                 <h3>Обсуждаем задачу</h3>
-                <p>Уточняем, для кого нужен сайт или бот, какие функции нужны и какого результата вы ждёте.</p>
+                <p>Выясняем, кто будет пользоваться сайтом или ботом и какие задачи он должен решать.</p>
               </div>
             </li>
             <li class="work-process-step">
               <span class="work-process-star" aria-hidden="true"></span>
               <div class="work-process-copy">
-                <h3>Согласуем объём, цену и сроки</h3>
-                <p>Фиксируем, что входит в работу, сколько она стоит и когда проект будет готов.</p>
+                <h3>Фиксируем цену и сроки</h3>
+                <p>Согласуем, что входит в проект, сколько стоит работа и когда всё будет готово.</p>
               </div>
             </li>
             <li class="work-process-step">
               <span class="work-process-star" aria-hidden="true"></span>
               <div class="work-process-copy">
-                <h3>Запускаем и передаём доступы</h3>
-                <p>Перед запуском проверяем, что сайт или бот работает по согласованному сценарию.</p>
+                <h3>Запускаем проект</h3>
+                <p>Проверяем работу сайта или бота, запускаем его и передаём вам доступы.</p>
               </div>
             </li>
           </ol>
@@ -387,45 +433,53 @@
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title" data-scroll-reveal>
+      <div class="contact-backdrop" aria-hidden="true" data-reveal-content>
+        <img src="assets/nodstar-silver.webp" width="1355" height="1355" alt="" loading="lazy" decoding="async">
+        <span class="contact-light"></span>
+      </div>
       <div class="contact-layout frame" data-reveal-content>
         <div class="contact-copy">
           <h2 id="contact-title" data-reveal-trigger>Свяжитесь <span>с нами</span></h2>
-          <p>Проконсультируем, поможем подобрать подходящую услугу и вы забудете про боль с заявками и прочим.</p>
+          <p>Работаем по всей России. Расскажите, как принимаете заявки. Поможем выбрать сайт, бота или оба решения.</p>
         </div>
         <div class="contact-details">
           <address>
-            <dl class="contact-links">
-              <div class="contact-link-row">
-                <dt>
+            <a class="contact-telegram project-link" href="https://t.me/nodstarr">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.5 3.4 2.4 10.8c-.8.3-.8 1.4.1 1.7l4.8 1.5 1.8 5.2c.2.7 1 .8 1.5.3l2.4-2.3 4.7 3.5c.6.4 1.4.1 1.5-.6l3.5-15.6c.2-.8-.5-1.4-1.2-1.1ZM9 13.4l9.4-6c.4-.2.7-.1.4.2l-7.9 7.2-.3 3.2L9 13.4Z"/>
+              </svg>
+              Написать в Telegram
+            </a>
+            <div class="contact-links">
+              <a class="contact-link-row" href="mailto:nodstarcorp@gmail.com">
+                <span class="contact-icon">
                   <span class="visually-hidden">Почта</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m4 7 8 6 8-6" />
                   </svg>
-                </dt>
-                <dd><a href="mailto:nodstarcorp@gmail.com">nodstarcorp@gmail.com</a></dd>
-              </div>
-              <div class="contact-link-row">
-                <dt>
+                </span>
+                <span>nodstarcorp@gmail.com</span>
+              </a>
+              <a class="contact-link-row" href="tel:+79096626211">
+                <span class="contact-icon">
                   <span class="visually-hidden">Телефон</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a12 12 0 0 1-6-6l2-2-2-5Z" />
                   </svg>
-                </dt>
-                <dd><a href="tel:+79096626211">+7 909 662-62-11</a></dd>
-              </div>
-              <div class="contact-link-row">
-                <dt>
-                  <span class="visually-hidden">Telegram</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                    <path d="M21.5 3.4 2.4 10.8c-.8.3-.8 1.4.1 1.7l4.8 1.5 1.8 5.2c.2.7 1 .8 1.5.3l2.4-2.3 4.7 3.5c.6.4 1.4.1 1.5-.6l3.5-15.6c.2-.8-.5-1.4-1.2-1.1ZM9 13.4l9.4-6c.4-.2.7-.1.4.2l-7.9 7.2-.3 3.2L9 13.4Z" />
-                  </svg>
-                </dt>
-                <dd><a href="https://t.me/nodstarr">@nodstarr</a></dd>
-              </div>
-            </dl>
+                </span>
+                <span>+7 909 662-62-11</span>
+              </a>
+            </div>
           </address>
-          <figure class="contact-qr">
+          <button type="button" class="contact-qr-toggle" popovertarget="telegram-qr" hidden>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M2 2h5v5H2zM11 2h5v5h-5zM2 11h5v5H2zM10 11h3v3h3v3m0-7v2m-5 2v3"/>
+            </svg>
+            Показать QR-код
+          </button>
+          <figure class="contact-qr" id="telegram-qr">
+            <button type="button" class="contact-qr-close" popovertarget="telegram-qr" popovertargetaction="hide" aria-label="Закрыть QR-код" hidden>×</button>
             <div class="contact-qr-art">
               <span class="contact-qr-sparks" aria-hidden="true">
                 <span class="contact-qr-spark contact-qr-spark-star"></span>
@@ -439,7 +493,7 @@
               </span>
               <img src="assets/nodstar-telegram-qr.png" width="264" height="264" alt="QR-код Telegram @nodstarr">
             </div>
-            <figcaption>Telegram по QR-коду</figcaption>
+            <figcaption><a href="https://t.me/nodstarr">@nodstarr</a></figcaption>
           </figure>
         </div>
       </div>
@@ -447,28 +501,51 @@
   </main>
 
   <footer class="site-footer">
+    <nav class="service-directory frame" aria-label="Страницы услуг">
+      <a href="/razrabotka-saytov/">Сайт для бизнеса</a>
+      <a href="/telegram-boty/">Telegram-бот</a>
+      <a href="/sayt-portfolio/">Сайт-портфолио</a>
+      <a href="/sayt-i-bot/">Сайт и Telegram-бот</a>
+    </nav>
     <div class="site-footer-inner frame">
       <a class="wordmark" href="#top" aria-label="НОДСТАР, на главную">
-        <span class="site-footer-logo" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true"></span>
         НОДСТАР
       </a>
       <nav class="site-footer-nav" aria-label="Навигация в подвале">
         <a href="#services">Услуги</a>
         <a href="#how-we-work">Как мы работаем</a>
-        <a href="https://t.me/nodstarr">Написать в Telegram</a>
-        <a href="#top"><span aria-hidden="true">↑</span> Наверх</a>
+        <a href="https://t.me/nodstarr"><span>Написать в </span>Telegram</a>
       </nav>
+      <a class="footer-top" href="#top">
+        Наверх
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 17V3M4.5 8.5 10 3l5.5 5.5"/>
+        </svg>
+      </a>
     </div>
   </footer>
 
   <dialog class="gallery-preview" aria-labelledby="gallery-preview-title">
     <div class="gallery-preview-header">
       <p id="gallery-preview-title"></p>
+      <button class="gallery-zoom" type="button" aria-label="Увеличить изображение" aria-pressed="false">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="10" cy="10" r="7"/>
+          <path d="M15 15l6 6M7 10h6"/>
+          <path class="zoom-plus" d="M10 7v6"/>
+        </svg>
+      </button>
       <form method="dialog">
         <button class="gallery-preview-close" type="submit" aria-label="Закрыть просмотр" autofocus>×</button>
       </form>
     </div>
     <div class="gallery-preview-media"></div>
+    <div class="gallery-navigation">
+      <button type="button" data-step="-1" aria-label="Предыдущий кадр">Назад</button>
+      <span class="gallery-count" role="status"></span>
+      <button type="button" data-step="1" aria-label="Следующий кадр">Далее</button>
+    </div>
   </dialog>
 </body>
 </html>

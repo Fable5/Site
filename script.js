@@ -6,8 +6,96 @@ function initGalleryPreview() {
 
   const title = dialog.querySelector('#gallery-preview-title');
   const media = dialog.querySelector('.gallery-preview-media');
+  const count = dialog.querySelector('.gallery-count');
+  const zoom = dialog.querySelector('.gallery-zoom');
   const services = document.querySelector('#services');
   let opener;
+  let frames;
+  let index;
+  let start;
+  let lastTap;
+
+  function resetZoom() {
+    media.classList.remove('is-zoomed');
+    media.style.removeProperty('--zoom-width');
+    media.scrollTo(0, 0);
+    zoom.setAttribute('aria-pressed', 'false');
+    lastTap = null;
+  }
+
+  function showFrame(next) {
+    resetZoom();
+    index = (next + frames.length) % frames.length;
+    const link = frames[index];
+    title.textContent = link.nextElementSibling.textContent.trim();
+    count.textContent = `${index + 1} из ${frames.length}`;
+    const image = link.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    image.src = link.href;
+    media.replaceChildren(image);
+  }
+
+  function toggleZoom(point) {
+    if (media.classList.contains('is-zoomed')) {
+      resetZoom();
+      return;
+    }
+    const image = media.querySelector('img');
+    const rect = image.getBoundingClientRect();
+    // Keep the tapped detail in view. The magnifier targets the form on the right.
+    const center = frames[index].matches('.booking-preview') ? .64 : .5;
+    const x = point ? (point.x - rect.left) / rect.width : center;
+    const y = point ? (point.y - rect.top) / rect.height : .5;
+    media.style.setProperty('--zoom-width', Math.round(rect.width * 3) + 'px');
+    media.classList.add('is-zoomed');
+    zoom.setAttribute('aria-pressed', 'true');
+    media.scrollTo(image.offsetWidth * x - media.clientWidth / 2, image.offsetHeight * y - media.clientHeight / 2);
+  }
+
+  zoom.addEventListener('click', () => toggleZoom());
+  for (const button of dialog.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => showFrame(index + Number(button.dataset.step)));
+  }
+  dialog.addEventListener('keydown', event => {
+    if (!zoom.offsetWidth || media.classList.contains('is-zoomed')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showFrame(index + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+
+  media.addEventListener('pointerdown', event => {
+    start = event.isPrimary && event.button === 0 && zoom.offsetWidth ? event : null;
+    if (start) media.setPointerCapture(event.pointerId);
+  });
+  media.addEventListener('pointercancel', () => { start = lastTap = null; });
+  media.addEventListener('pointerup', event => {
+    if (!start || event.pointerId !== start.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.hypot(dx, dy) > 10) {
+      lastTap = null;
+      if (!media.classList.contains('is-zoomed') && Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) {
+        showFrame(index + (dx < 0 ? 1 : -1));
+      }
+      return;
+    }
+    const bounds = media.querySelector('img').getBoundingClientRect();
+    if (event.x < bounds.left || event.x > bounds.right || event.y < bounds.top || event.y > bounds.bottom) {
+      dialog.close();
+      return;
+    }
+    if (lastTap && event.timeStamp - lastTap.timeStamp < 350 &&
+        Math.hypot(event.x - lastTap.x, event.y - lastTap.y) < 28) {
+      lastTap = null;
+      toggleZoom(event);
+    } else {
+      lastTap = event;
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (dialog.open) resetZoom();
+  });
 
   services.addEventListener('click', event => {
     const link = event.target.closest('.chapter-media');
@@ -15,12 +103,11 @@ function initGalleryPreview() {
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
     event.preventDefault();
+    if (!link.closest('.service-chapter[data-state="active"]')) return;
+
     opener = link;
-    title.textContent = link.nextElementSibling.textContent.trim();
-    const image = link.querySelector('img').cloneNode();
-    image.loading = 'eager';
-    image.src = link.href;
-    media.replaceChildren(image);
+    frames = [...link.closest('.chapter-gallery').querySelectorAll('.chapter-media')];
+    showFrame(frames.indexOf(link));
     dialog.showModal();
   });
 
@@ -176,7 +263,9 @@ function initServiceStarAttraction(section, reduceMotion) {
     for (const star of stars) {
       const dx = inside ? x - star.left : 0;
       const dy = inside ? y - star.top : 0;
-      const pull = Math.min(.18, 64 / Math.max(1, Math.hypot(dx, dy)));
+      const distance = Math.hypot(dx, dy);
+      const pull = Math.min(.18, 64 / Math.max(1, distance));
+      star.element.classList.toggle('is-near', Boolean(inside && distance < 145));
       star.targetX = dx * pull;
       star.targetY = dy * pull;
     }
@@ -226,7 +315,19 @@ function initServiceStarAttraction(section, reduceMotion) {
   resize();
 }
 
+function trackTouchPress(button) {
+  function updatePress(event) {
+    if (event.isPrimary && event.pointerType !== 'mouse') {
+      button.toggleAttribute('data-pressing', event.type === 'pointerdown');
+    }
+  }
+  for (const event of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(event, updatePress);
+  }
+}
+
 function initDemoStars(section) {
+  section.querySelectorAll('.chapter-demo-link').forEach(trackTouchPress);
   const stars = section.querySelector('.chapter-demo-stars');
   const observer = new IntersectionObserver(([entry]) => {
     stars.classList.toggle('is-visible', !stars.hidden && entry.intersectionRatio >= .5);
@@ -253,7 +354,8 @@ function initServiceChapters() {
   const status = section.querySelector('[data-service-status]');
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
   const galleries = panels.map((panel) => panel.querySelector('.chapter-gallery'));
-  const details = panels.map((panel) => [...panel.querySelectorAll('.chapter-copy, .chapter-price')]);
+  const mobile = matchMedia('(max-width: 800px), (max-height: 540px) and (pointer: coarse)');
+  const compactServices = matchMedia('(width < 1140px), (max-height: 540px) and (pointer: coarse)');
   const positionDemoStars = initDemoStars(section);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const closePriceDetails = initPriceDetails(section, reduceMotion);
@@ -262,6 +364,27 @@ function initServiceChapters() {
   let requested = active;
   let transition;
   list.style.setProperty('--tab-count', tabs.length);
+
+  // Keep the focus order in sync with the layout, using the same links in both views.
+  function positionServiceContent() {
+    for (const panel of panels) {
+      const price = panel.querySelector('.chapter-price');
+      const gallery = panel.querySelector('.chapter-gallery-window');
+      const demo = panel.querySelector('.chapter-demo-link');
+      if (compactServices.matches) {
+        price.after(gallery);
+        if (demo) gallery.after(demo);
+      } else {
+        price.before(gallery);
+        if (demo) price.querySelector('.chapter-price-row').append(demo);
+      }
+    }
+  }
+
+  function fadeDetails(panel, opacity, timing) {
+    const elements = panel.querySelectorAll(':scope > :is(.chapter-copy, .chapter-price, .chapter-demo-link)');
+    return Array.from(elements, element => element.animate({ opacity }, timing));
+  }
 
   function positionTabIndicator() {
     const tab = tabs[active];
@@ -277,8 +400,9 @@ function initServiceChapters() {
     // Measure against the section so the gallery begins and ends beyond its edges.
     const edgeX = upper ? sectionBounds.left - width * .08 : sectionBounds.right - width * .24;
     const edgeY = upper ? sectionBounds.top - height * .48 - 24 : sectionBounds.bottom + height * .56 + 24;
-    const travelX = edgeX - (x + width / 2);
-    const travelY = edgeY - (y + height / 2);
+    // On small screens the price sits directly above or beside the gallery.
+    const travelX = mobile.matches ? (upper ? -1 : 1) * width * 1.15 : edgeX - (x + width / 2);
+    const travelY = mobile.matches ? 0 : edgeY - (y + height / 2);
 
     return Array.from({ length: 17 }, (_, index) => {
       const progress = index / 16;
@@ -297,7 +421,25 @@ function initServiceChapters() {
     });
   }
 
+  function loadGallery(gallery) {
+    for (const image of gallery.querySelectorAll('img[data-src]')) {
+      image.src = image.dataset.src;
+      image.removeAttribute('data-src');
+    }
+  }
+
+  // Warm desktop galleries when the tabs come into view. Compact layouts load on demand.
+  if (!compactServices.matches && !navigator.connection?.saveData && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!compactServices.matches) galleries.forEach(loadGallery);
+    });
+    observer.observe(list);
+  }
+
   function select(next) {
+    loadGallery(galleries[next]);
     requested = next;
     if (!transition && requested !== active) show(requested);
   }
@@ -348,8 +490,8 @@ function initServiceChapters() {
     const animations = [
       galleries[previous].animate(exitFrames, galleryTiming),
       galleries[next].animate(enterFrames, galleryTiming),
-      ...details[previous].map((element) => element.animate({ opacity: [1, 0] }, fadeOut)),
-      ...details[next].map((element) => element.animate({ opacity: [0, 1] }, fadeIn)),
+      ...fadeDetails(panels[previous], [1, 0], fadeOut),
+      ...fadeDetails(panels[next], [0, 1], fadeIn),
     ];
     const current = { leaving: panels[previous], animations };
     transition = current;
@@ -382,6 +524,8 @@ function initServiceChapters() {
   });
   window.addEventListener('resize', finishTransition);
 
+  if (compactServices.matches) positionServiceContent();
+  compactServices.addEventListener('change', positionServiceContent);
   initServiceStarAttraction(section, reduceMotion);
   list.hidden = false;
   positionDemoStars(panels[active]);
@@ -417,8 +561,10 @@ function createPriceDriftPath() {
 function initPriceDetails(section, reduceMotion) {
   const details = document.querySelector('#price-details');
   const title = details.querySelector('#price-details-title');
-  const service = details.querySelector('.price-details-service');
-  const breakdown = details.querySelector('.price-details-breakdown');
+  const kind = details.querySelector('.price-details-kind');
+  const amount = details.querySelector('.price-details-amount');
+  const breakdown = details.querySelector('.price-details-items');
+  const contactLink = details.querySelector('.price-contact-link');
   const triggers = section.querySelectorAll('.price-details-trigger');
   const closeButton = details.querySelector('.price-details-close');
   const map = details.querySelector('.price-map');
@@ -427,6 +573,75 @@ function initPriceDetails(section, reduceMotion) {
     line: point.closest('.price-map-branch')?.querySelector('.price-map-line'),
   }));
   const core = map.querySelector('.price-map-core');
+  const branches = [...map.querySelectorAll('.price-map-branch')];
+  const signal = document.createElement('span');
+  signal.className = 'price-map-pulse';
+  let highlighted;
+  let pulses = [];
+
+  function stopPulse() {
+    pulses.forEach(animation => animation.cancel());
+    pulses = [];
+    signal.remove();
+  }
+
+  function clearHighlight() {
+    if (!highlighted) return;
+    highlighted.button.classList.remove('is-lit');
+    highlighted.branch.classList.remove('is-lit');
+    highlighted = null;
+    stopPulse();
+  }
+
+  function highlight(button, branch) {
+    clearHighlight();
+    highlighted = { button, branch };
+    button.classList.add('is-lit');
+    branch.classList.add('is-lit');
+    if (reduceMotion.matches || !signal.animate) return;
+
+    // Ride the drifting branch without replacing its transform or entrance signal.
+    branch.querySelector('.price-map-line').append(signal);
+    pulses = [
+      signal.animate([
+        { transform: 'translateX(0)', opacity: 0 },
+        { opacity: 1, offset: .24 },
+        { opacity: 1, offset: .88 },
+        { transform: 'translateX(100%)', opacity: 0 },
+      ], { duration: 540, easing: 'cubic-bezier(.28,.55,.42,1)' }),
+      core.animate([
+        { transform: 'scale(1)' }, { transform: 'scale(1.09)', offset: .35 }, { transform: 'scale(1)' },
+      ], { duration: 430, easing: 'ease-out' }),
+      branch.querySelector('.price-map-node').animate([
+        { scale: 1 }, { scale: 1.13 }, { scale: 1 },
+      ], { delay: 370, duration: 300, easing: 'ease-out' }),
+    ];
+  }
+
+  function bindPriceSteps() {
+    breakdown.querySelectorAll('.price-details-list li').forEach((item, index) => {
+      const branch = branches[index];
+      if (!branch) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'price-step';
+      button.append(...item.childNodes);
+      item.append(button);
+      button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') highlight(button, branch);
+      });
+      button.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && highlighted?.button === button && !button.matches(':focus-visible')) clearHighlight();
+      });
+      button.addEventListener('focus', () => {
+        if (button.matches(':focus-visible')) highlight(button, branch);
+      });
+      button.addEventListener('blur', () => {
+        if (highlighted?.button === button) clearHighlight();
+      });
+      button.addEventListener('click', () => highlight(button, branch));
+    });
+  }
   const page = document.documentElement;
   let trigger;
   let returnFrame = 0;
@@ -498,6 +713,7 @@ function initPriceDetails(section, reduceMotion) {
   }
 
   function resetPresentation() {
+    clearHighlight();
     revealObserver.unobserve(map);
     mapVisible = false;
     stopDrift();
@@ -556,17 +772,7 @@ function initPriceDetails(section, reduceMotion) {
     returnFrame = requestAnimationFrame(returnToServices);
   }
 
-  for (const button of [...triggers, closeButton]) {
-    function updatePress(event) {
-      if (event.isPrimary && event.pointerType !== 'mouse') {
-        button.toggleAttribute('data-pressing', event.type === 'pointerdown');
-      }
-    }
-
-    for (const event of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(event, updatePress);
-    }
-  }
+  [...triggers, closeButton].forEach(trackTouchPress);
 
   for (const button of triggers) {
     const chapter = button.closest('.service-chapter');
@@ -583,8 +789,13 @@ function initPriceDetails(section, reduceMotion) {
       trigger = button;
       button.setAttribute('aria-expanded', 'true');
       details.dataset.chapter = chapter.id.slice('chapter-'.length);
-      service.textContent = chapter.querySelector('h2').textContent.trim();
+      title.textContent = copy.dataset.title || chapter.querySelector('h2').textContent.trim();
+      kind.textContent = chapter.querySelector('.chapter-price-label').textContent;
+      const price = chapter.querySelector('.chapter-price-amount');
+      amount.replaceChildren(...price.cloneNode(true).childNodes);
+      contactLink.textContent = copy.dataset.action;
       breakdown.replaceChildren(copy.content.cloneNode(true));
+      bindPriceSteps();
       details.hidden = false;
       revealObserver.observe(map);
       title.focus({ preventScroll: true });
@@ -598,6 +809,7 @@ function initPriceDetails(section, reduceMotion) {
   });
   reduceMotion.addEventListener('change', (event) => {
     if (event.matches) {
+      stopPulse();
       if (returnFrame) finishReturn();
       else stopDrift();
     } else if (mapVisible && !returnFrame) resumeDrift();
@@ -608,14 +820,29 @@ function initPriceDetails(section, reduceMotion) {
   return close;
 }
 
+function initContactLight() {
+  const section = document.querySelector('#contact');
+  const light = section.querySelector('.contact-light');
+  const motion = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+  const reset = () => light.style.removeProperty('transform');
+  section.addEventListener('pointermove', event => {
+    if (!motion.matches || event.pointerType !== 'mouse') return;
+    const bounds = section.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    light.style.transform = `translate(${x * 85}%, ${y * 48}%)`;
+  }, { passive: true });
+  section.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  motion.addEventListener('change', reset);
+}
+
 function initContactSparks() {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const turn = 2 * Math.PI;
 
-  document.querySelectorAll('.contact-link-row').forEach(row => {
-    const icon = row.querySelector('dt');
-    const link = row.querySelector('a');
-    if (!icon || !link) return;
+  document.querySelectorAll('.contact-link-row').forEach(link => {
+    const icon = link.querySelector('.contact-icon');
 
     const sparkLayer = document.createElement('span');
     sparkLayer.className = 'contact-icon-sparks';
@@ -675,8 +902,8 @@ function initContactSparks() {
       update();
     }
 
-    row.addEventListener('pointerenter', updatePointer);
-    row.addEventListener('pointerleave', updatePointer);
+    link.addEventListener('pointerenter', updatePointer);
+    link.addEventListener('pointerleave', updatePointer);
     link.addEventListener('focus', update);
     link.addEventListener('blur', update);
     reduceMotion.addEventListener('change', update);
@@ -684,8 +911,24 @@ function initContactSparks() {
 }
 
 function initContactQr() {
-  const art = document.querySelector('.contact-qr-art');
-  if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const qr = document.querySelector('#telegram-qr');
+  if (!qr) return;
+
+  // Keep the code inline on desktops and in browsers without Popover support.
+  if ('showPopover' in qr) {
+    const compact = matchMedia('(max-width: 680px), (max-height: 540px) and (pointer: coarse)');
+    const toggle = document.querySelector('.contact-qr-toggle');
+    const close = qr.querySelector('.contact-qr-close');
+    function updateQrLayout() {
+      qr.toggleAttribute('popover', compact.matches);
+      toggle.hidden = close.hidden = !compact.matches;
+    }
+    updateQrLayout();
+    compact.addEventListener('change', updateQrLayout);
+  }
+
+  const art = qr.querySelector('.contact-qr-art');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const observer = new IntersectionObserver(([entry]) => {
     art.classList.toggle('is-sparking', entry.intersectionRatio >= .5);
@@ -697,5 +940,6 @@ initSiteHeader();
 initServiceChapters();
 initGalleryPreview();
 initSectionReveals();
+initContactLight();
 initContactSparks();
 initContactQr();

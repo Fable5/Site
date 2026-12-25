@@ -32,12 +32,8 @@
   const hero = document.querySelector('.hero');
   if (!hero || typeof Path2D !== 'function') return;
 
-  const art = hero.querySelector('.hero-art');
-  const copy = hero.querySelector('.hero-copy');
   const stage = hero.querySelector('.hero-visual');
-  const wordPlane = hero.querySelector('.hero-words');
-  const words = [...wordPlane.querySelectorAll('.hero-word')];
-  const finalWord = words.at(-1);
+  const labels = [...hero.querySelectorAll('.hero-words li')].map(item => item.textContent.toUpperCase());
   const canvas = stage.querySelector('.hero-scene');
   const guide = stage.querySelector('.hero-orbit-guide');
   const effects = stage.querySelector('.hero-scene-effects');
@@ -48,63 +44,35 @@
 
   const fallback = stage.querySelector('.hero-mark-preview');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const desktopLayout = matchMedia('(width > 800px), (min-width: 480px) and (max-height: 540px)');
   const fullTurn = Math.PI * 2;
   const focalLength = 3050;
-  const startingYaw = -.42;
-  const introStarted = performance.now();
-  const introDuration = 1280;
-  const firstWordCenter = 2450;
-  const wordInterval = 1300;
-  const orbitStart = firstWordCenter - wordInterval;
-  const orbitEnd = firstWordCenter + (words.length - 1) * wordInterval;
-  const orbitDuration = orbitEnd - orbitStart;
-  const settleTail = 380;
-  const settleStart = orbitEnd - settleTail;
-  const settleDuration = settleTail * 2;
-  const playbackDuration = settleStart + settleDuration;
+  const playbackDuration = 2140;
   const pointer = { x: 0, y: 0 };
   const pointerTarget = { x: 0, y: 0 };
-  let lastFrameTime = introStarted;
+  let lastFrameTime = 0;
   let size = 0;
   let pixelRatio = 0;
-  let progress;
-  let skyTurn = 0;
-  let introProgress;
+  let lastTime;
+  let orbitProgress;
   let animationFrame = 0;
 
   const accent = '223 105 41';
   const solids = [
     makeSolid(armOutline, {
-      depth: 86, bevel: 7, spread: [-52, -124],
-      faceColors: ['#fff', '#e6e6e6', '#adadad'],
-      wall: [124, 124, 124], rim: [221, 221, 221],
+      depth: 86, bevel: 7, spread: [-125, -124],
+      silver: true,
+      wall: [108, 112, 119], rim: [218, 222, 228],
     }),
     makeSolid(armOutline.map(([x, y]) => [-x, -y]), {
-      depth: 86, bevel: 7, spread: [52, 124],
-      faceColors: ['#d3d3d3', '#a7a7a7', '#777'],
-      wall: [74, 74, 74], rim: [174, 174, 174],
+      depth: 86, bevel: 7, spread: [125, 124],
+      silver: true,
+      wall: [82, 86, 93], rim: [198, 202, 208],
     }),
     makeSolid(starOutline, {
       depth: 31, bevel: 3, spread: [0, 0],
       faceColors: ['#fff5ee', '#ff995e', `rgb(${accent})`],
       wall: [146, 63, 23], rim: [255, 160, 105],
     }),
-  ];
-
-  // The lens returns to the establishing shot after one full orbit.
-  const frontPose = { pitch: .12, roll: -.05, distance: 3370, x: 0, y: .015, spread: 0, lift: 0 };
-  const cameraPoses = [
-    frontPose,
-    { pitch: .07, roll: .04, distance: 3070, x: .018, y: -.027, spread: .13, lift: 18 },
-    { pitch: -.15, roll: .11, distance: 3000, x: -.024, y: -.012, spread: .22, lift: 29 },
-    { pitch: .20, roll: -.09, distance: 3010, x: .017, y: .031, spread: .11, lift: -17 },
-    frontPose,
-  ];
-
-  const starCues = [
-    [0, 1, .08], [.16, 1.08, .38], [.34, 1.25, .65], [.52, 1.11, .38],
-    [.67, 1.37, .82], [.84, 1.15, .55], [1, 1, .18],
   ];
 
   function sampleOutline(start, commands) {
@@ -160,16 +128,8 @@
     return Math.max(0, Math.min(1, value));
   }
 
-  function pulseAt(time) {
-    const right = starCues.findIndex(([moment]) => moment >= time);
-    if (right <= 0) return { scale: starCues[0][1], glow: starCues[0][2] };
-    const [start, startScale, startGlow] = starCues[right - 1];
-    const [end, endScale, endGlow] = starCues[right];
-    const mix = ease((time - start) / (end - start));
-    return {
-      scale: startScale + (endScale - startScale) * mix,
-      glow: startGlow + (endGlow - startGlow) * mix,
-    };
+  function phase(ms, start, end) {
+    return ease(clampUnit((ms - start) / (end - start)));
   }
 
   function rgb(color, light) {
@@ -208,7 +168,6 @@
     const depth = Math.hypot(vertical, distance);
     const aim = tilt(Math.atan2(vertical, distance), -Math.atan2(horizontal, depth));
     return {
-      aim,
       view(x, y, z) {
         const point = view(x, y, z);
         return aim(point.x, point.y, point.z);
@@ -230,30 +189,6 @@
         return (distance - point.z) * normal.z - point.x * normal.x - point.y * normal.y > 0;
       },
     };
-  }
-
-  function projectWordPlane(camera, baseDistance, lensX, lensY) {
-    if (!camera.aim) return 'none';
-
-    const depth = 1100;
-    const planeDistance = baseDistance + depth;
-    const focalPixels = size * focalLength / 1530;
-    const unitsPerPixel = planeDistance / focalPixels;
-    const { aim } = camera;
-    const origin = aim(-lensX * unitsPerPixel, -lensY * unitsPerPixel, -depth);
-    const horizontal = aim(unitsPerPixel, 0, 0);
-    const vertical = aim(0, unitsPerPixel, 0);
-    // Keep the text's normal layout at rest and project it from behind the logo as the camera moves.
-    const column = (point, w) => [
-      (focalPixels * point.x + lensX * w) / planeDistance,
-      (focalPixels * point.y + lensY * w) / planeDistance,
-      0,
-      w / planeDistance,
-    ];
-    return 'matrix3d(' + [
-      ...column(horizontal, -horizontal.z), ...column(vertical, -vertical.z),
-      0, 0, 1, 0, ...column(origin, camera.distance - origin.z),
-    ].join(',') + ')';
   }
 
   function placeSolid(solid, view, angle, spread, depthOffset, scale) {
@@ -280,7 +215,31 @@
     };
   }
 
-  function drawSolid(model, glow, camera) {
+  // Both arms share one studio reflection. Its position follows the camera angle.
+  function silverFinish(view, star, spark) {
+    const n = view(0, 0, 1);
+    // Limit travel during the large opening turn so the light stays on the mark.
+    const shift = .16 * Math.tanh(-3.6 * (n.x + .405) - 2.6 * (n.y + .12));
+    const y = size * (.515 + shift);
+    const band = context.createLinearGradient(.36 * size, y - .30 * size, .64 * size, y + .30 * size);
+    band.addColorStop(0, '#969ba3');
+    band.addColorStop(.15, '#fafbfc');
+    band.addColorStop(.26, '#e0e3e7');
+    band.addColorStop(.42, '#9399a1');
+    band.addColorStop(.47, '#bbc0c6');
+    band.addColorStop(.55, '#ffffff');
+    band.addColorStop(.63, '#e3e5e8');
+    band.addColorStop(.81, '#828892');
+    band.addColorStop(.95, '#cdd1d6');
+    band.addColorStop(1, '#f4f4f5');
+    const warmth = context.createRadialGradient(star.x, star.y, 0, star.x, star.y, size * (.142 + spark * .06));
+    warmth.addColorStop(0, `rgb(255 129 54 / ${.78 + .2 * spark})`);
+    warmth.addColorStop(.42, `rgb(255 153 85 / ${.28 + .24 * spark})`);
+    warmth.addColorStop(1, 'rgb(255 165 98 / 0)');
+    return { band, warmth };
+  }
+
+  function drawSolid(model, glow, camera, reflection, finish) {
     const { solid, back, front, backEdge, frontEdge, normal } = model;
     const { project, facesCamera } = camera;
     const rear = back.map(project), rearShoulder = backEdge.map(project);
@@ -291,10 +250,17 @@
       if (!facesCamera(viewPoints[0], direction)) return;
       const light = Math.max(0, -.38 * direction.x - .59 * direction.y + .71 * direction.z);
       const shade = Math.round(light * 20) / 20;
+      let brightness = base + .4 * shade;
+      if (solid.silver) {
+        const facing = (-.56 * direction.x - .49 * direction.y + .665 * direction.z)
+          / Math.hypot(direction.x, direction.y, direction.z);
+        const specular = Math.pow(Math.max(0, facing), 14);
+        brightness = Math.round((.49 + .65 * shade + .85 * specular) * 32) / 32;
+      }
       panels.push({
         points: screenPoints,
         z: viewPoints.reduce((sum, point) => sum + point.z, 0) / viewPoints.length,
-        fill: rgb(material, base + .4 * shade),
+        fill: rgb(material, brightness),
       });
     }
 
@@ -316,21 +282,45 @@
     else if (facesCamera(back[0], normal([0, 0], -1))) surface = rear;
     else return;
 
-    const xs = surface.map((point) => point.x), ys = surface.map((point) => point.y);
-    const gradient = context.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
-    gradient.addColorStop(0, solid.faceColors[0]);
-    gradient.addColorStop(.47, solid.faceColors[1]);
-    gradient.addColorStop(1, solid.faceColors[2]);
+    let gradient = solid.silver ? finish.band : null;
+    if (!solid.silver) {
+      const xs = surface.map((point) => point.x), ys = surface.map((point) => point.y);
+      gradient = context.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      gradient.addColorStop(0, solid.faceColors[0]);
+      gradient.addColorStop(.47, solid.faceColors[1]);
+      gradient.addColorStop(1, solid.faceColors[2]);
+    }
     trace(surface);
     context.fillStyle = gradient;
     context.fill();
+    if (solid.silver) {
+      context.fillStyle = finish.warmth;
+      context.fill();
+    }
     if (glow > 0) {
       context.fillStyle = `rgb(255 255 255 / ${.43 * glow})`;
+      context.fill();
+    } else if (reflection) {
+      // Both arms reflect the same strip light across the join.
+      context.fillStyle = reflection;
       context.fill();
     }
     context.lineWidth = size * .0014;
     context.strokeStyle = '#ffffff5c';
     context.stroke();
+  }
+
+  function stripLight(ms) {
+    if (ms < 620 || ms >= 1680) return null;
+    const x = size * (-.22 + 1.44 * phase(ms, 620, 1680));
+    const light = context.createLinearGradient(x - .23 * size, .40 * size, x + .23 * size, .60 * size);
+    light.addColorStop(0, 'transparent');
+    light.addColorStop(.24, '#44210c30');
+    light.addColorStop(.43, '#ffdcc680');
+    light.addColorStop(.49, '#ffffffdf');
+    light.addColorStop(.58, '#fffaf475');
+    light.addColorStop(1, 'transparent');
+    return light;
   }
 
   function fillPanels(panels, wall) {
@@ -351,56 +341,102 @@
     }
   }
 
-  function drawGuide(view, project, time, intro) {
+  // Lay out the service names on a fixed arc so they stay readable as the mark turns.
+  function drawOrbit(reveal) {
     guideContext.clearRect(0, 0, size, size);
-    const radius = 470 + 120 * ease(intro);
-    const guidePoint = (angle, distance, bank = 0) => {
-      const vertical = Math.sin(angle) * distance;
-      return project(view(Math.cos(angle) * distance, vertical * Math.cos(bank),
-        vertical * Math.sin(bank) - 78));
-    };
-
-    function orbit(radius, bank, color) {
-      const segments = 144;
+    if (!reveal) return;
+    const radius = size * .45;
+    const fontSize = Math.min(size * .038, Math.max(12, size * .026));
+    const gap = Math.PI / 18;
+    const arc = Math.PI * .83;
+    const spacing = (arc - gap * (labels.length - 1)) / labels.join('').length;
+    guideContext.save();
+    guideContext.translate(size / 2, size / 2);
+    const sweep = reveal * Math.PI;
+    const bottom = Math.PI / 2;
+    if (reveal < 1) {
       guideContext.beginPath();
-      const first = guidePoint(0, radius, bank);
-      guideContext.moveTo(first.x, first.y);
-      for (let i = 1; i < segments; i++) {
-        const point = guidePoint(fullTurn * i / segments, radius, bank);
-        guideContext.lineTo(point.x, point.y);
+      guideContext.moveTo(0, 0);
+      guideContext.arc(0, 0, size, bottom - sweep, bottom + sweep);
+      guideContext.clip();
+    }
+    guideContext.textAlign = 'center';
+    guideContext.textBaseline = 'middle';
+    guideContext.font = `600 ${fontSize}px "Inter Tight", "Segoe UI", sans-serif`;
+    guideContext.fillStyle = `rgb(${accent})`;
+
+    let angle = -arc / 2;
+    labels.forEach((label, index) => {
+      for (const letter of label) {
+        guideContext.save();
+        guideContext.rotate(angle + spacing / 2);
+        guideContext.fillText(letter, 0, -radius);
+        guideContext.restore();
+        angle += spacing;
       }
-      guideContext.closePath();
-      guideContext.strokeStyle = color;
-      guideContext.stroke();
-    }
+      if (index < labels.length - 1) {
+        guideContext.beginPath();
+        guideContext.arc(Math.sin(angle + gap / 2) * radius, -Math.cos(angle + gap / 2) * radius,
+          fontSize * .12, 0, fullTurn);
+        guideContext.fill();
+        angle += gap;
+      }
+    });
 
+    const inset = (Math.PI - arc) / 2 - gap / 2;
     guideContext.lineWidth = 1;
-    guideContext.lineJoin = 'round';
-    guideContext.lineCap = 'round';
-    orbit(radius, 0, '#ffffff59');
-    orbit(radius + 72, -.24, '#ffffff32');
-
+    guideContext.strokeStyle = `rgb(${accent} / 55%)`;
     guideContext.beginPath();
-    for (let i = 0; i < 12; i++) {
-      const angle = i / 12 * fullTurn;
-      const from = guidePoint(angle, radius + 10);
-      const to = guidePoint(angle, radius + (i % 3 === 0 ? 35 : 22));
-      guideContext.moveTo(from.x, from.y);
-      guideContext.lineTo(to.x, to.y);
-    }
-    guideContext.strokeStyle = '#ffffff6b';
+    guideContext.arc(0, 0, radius, -inset, Math.PI + inset);
     guideContext.stroke();
 
-    const marker = guidePoint(2.4 + time * fullTurn, radius);
+    guideContext.strokeStyle = '#ffffff38';
     guideContext.beginPath();
-    guideContext.arc(marker.x, marker.y, Math.max(2, size * .004), 0, fullTurn);
-    guideContext.fillStyle = `rgb(${accent})`;
-    guideContext.fill();
+    guideContext.arc(0, 0, size * .407, 0, fullTurn);
+    guideContext.stroke();
+    for (let i = 0; i < 60; i++) {
+      const major = i % 5 === 0;
+      guideContext.rotate(fullTurn / 60);
+      guideContext.fillStyle = major ? '#ffffff85' : '#ffffff45';
+      guideContext.fillRect(-.5, size * .407, 1, size * (major ? .016 : .006));
+    }
+    guideContext.restore();
+    if (reveal < 1) {
+      drawTracer(bottom + sweep, 1, reveal);
+      drawTracer(bottom - sweep, -1, reveal);
+    }
+  }
+
+  function drawTracer(head, direction, reveal) {
+    const radius = size * .407;
+    const tail = head - direction * Math.min(.85, Math.PI * reveal);
+    const x = radius * Math.cos(head), y = radius * Math.sin(head);
+    guideContext.save();
+    guideContext.translate(size / 2, size / 2);
+    guideContext.globalAlpha = Math.min(1, reveal * 12, (1 - reveal) * 9);
+    const trail = guideContext.createLinearGradient(radius * Math.cos(tail), radius * Math.sin(tail), x, y);
+    trail.addColorStop(0, 'transparent');
+    trail.addColorStop(.8, '#df6929');
+    trail.addColorStop(1, '#fff3df');
+    guideContext.beginPath();
+    guideContext.arc(0, 0, radius, tail, head, direction < 0);
+    guideContext.lineWidth = Math.max(1, size * .0024);
+    guideContext.strokeStyle = trail;
+    guideContext.stroke();
+    const r = size * .039;
+    const tip = guideContext.createRadialGradient(x, y, 0, x, y, r);
+    tip.addColorStop(0, '#fffbe6');
+    tip.addColorStop(.1, '#ffa268');
+    tip.addColorStop(.32, '#df69296e');
+    tip.addColorStop(1, 'transparent');
+    guideContext.fillStyle = tip;
+    guideContext.fillRect(x - r, y - r, 2 * r, 2 * r);
+    guideContext.restore();
   }
 
   function drawGlow(view, project, strength) {
     const position = project(view(0, 0, 14));
-    const radius = size * (.105 + .045 * strength);
+    const radius = size * (.105 + .17 * strength);
     const glow = effectContext.createRadialGradient(position.x, position.y, 0, position.x, position.y, radius);
     glow.addColorStop(0, `rgb(${accent} / ${.18 + .4 * strength})`);
     glow.addColorStop(.4, `rgb(${accent} / ${.045 + .23 * strength})`);
@@ -409,42 +445,32 @@
     effectContext.fillRect(position.x - radius, position.y - radius, 2 * radius, 2 * radius);
   }
 
-  function poseAt(time, intro) {
-    const chapters = cameraPoses.length - 1;
-    const position = time * chapters;
-    const index = Math.min(chapters - 1, Math.floor(position));
-    const before = cameraPoses[Math.max(0, index - 1)];
-    const start = cameraPoses[index];
-    const end = cameraPoses[index + 1];
-    const after = cameraPoses[Math.min(chapters, index + 2)];
-    const amount = position - index;
-    const interpolate = (key) => {
-      const a = before[key], b = start[key], c = end[key], d = after[key];
-      return b + .5 * amount * (c - a + amount *
-        (2 * a - 5 * b + 4 * c - d + amount * (3 * b - a - 3 * c + d)));
-    };
-    const approach = 1 - ease(intro);
-    const pitch = interpolate('pitch') + approach * .24;
-    const yaw = startingYaw + fullTurn * time;
-    const distance = interpolate('distance') + approach * 3300;
-    const x = interpolate('x');
-    const y = interpolate('y') + approach * .07;
+  // The arms lock around the star before the camera swings past the front face.
+  function poseAt(ms, approach) {
+    const open = 1 - phase(ms, 90, 680);
+    const swing = phase(ms, 40, 1050);
+    const settle = phase(ms, 1050, playbackDuration);
+    const pitch = -.34 + .58 * swing - .12 * settle;
+    const yaw = -1.05 + 1.74 * swing - 1.11 * settle;
+    const distance = 3090 + 2380 * open + 460 * phase(ms, 660, 1140) - 180 * settle;
     const camera = moveCamera(tilt(pitch, yaw), distance,
       pointer.x * distance * .13, pointer.y * distance * .09);
     return {
       view: camera.view,
-      angle: interpolate('roll') - approach * .18,
-      spread: interpolate('spread'),
-      lift: interpolate('lift'),
-      camera: perspective(camera.distance, x, y),
-      wordTransform: projectWordPlane(camera, distance, size * x, size * y),
+      starView: approach ? tilt(pitch + (.08 - pitch) * approach, yaw - (.34 + yaw) * approach) : camera.view,
+      angle: -1.08 + 1.24 * phase(ms, 0, 885) - .21 * phase(ms, 885, 1890),
+      spread: 2.25 * open,
+      lift: 185 * open,
+      camera: perspective(camera.distance, 0, .015 * swing),
     };
   }
 
-  function drawEffects(bodies, view, project, glow) {
+  function drawEffects(bodies, view, project, glow, armOpacity) {
     effectContext.clearRect(0, 0, size, size);
     drawGlow(view, project, glow);
+    if (!armOpacity) return;
     effectContext.save();
+    effectContext.globalAlpha = armOpacity;
     effectContext.translate(0, size * .015);
     effectContext.fillStyle = '#00000080';
     effectContext.filter = 'blur(' + (effects.width * .012) + 'px)';
@@ -456,23 +482,32 @@
     effectContext.restore();
   }
 
-  function draw(time, intro) {
+  function draw(ms) {
     context.clearRect(0, 0, size, size);
-    const { view, angle, spread, lift, camera, wordTransform } = poseAt(time, intro);
-    wordPlane.style.setProperty('--word-plane-transform', wordTransform);
-    const star = pulseAt(time);
-
-    const bodies = [
-      { model: projectSolid(solids[0], view, angle, spread, lift, 1), glow: 0 },
-      { model: projectSolid(solids[1], view, angle, spread, -lift, 1), glow: 0 },
-      { model: projectSolid(solids[2], view, angle, 0, 19 * star.glow, star.scale), glow: star.glow },
-    ];
-
-    drawGuide(view, camera.project, time, intro);
-    drawEffects(bodies, view, camera.project, star.glow);
-    for (const body of bodies.sort((a, b) => a.model.z - b.model.z)) {
-      drawSolid(body.model, body.glow, camera);
+    const approach = 1 - phase(ms, 15, 620);
+    const { view, starView, angle, spread, lift, camera } = poseAt(ms, approach);
+    const armOpacity = phase(ms, 45, 370);
+    const spark = phase(ms, 550, 688) - phase(ms, 688, 1120);
+    const glow = .18 + .44 * approach + .82 * spark;
+    const reflection = armOpacity && stripLight(ms);
+    const finish = armOpacity && silverFinish(view, camera.project(starView(0, 0, 19 * glow)), spark);
+    const bodies = [];
+    if (armOpacity) {
+      bodies.push(
+        { model: projectSolid(solids[0], view, angle, spread, lift, 1), glow: 0 },
+        { model: projectSolid(solids[1], view, angle, spread, -lift, 1), glow: 0 },
+      );
     }
+    bodies.push({ model: projectSolid(solids[2], starView, angle - .58 * approach, 0, 19 * glow,
+      1 + 3.75 * approach + .32 * spark), glow });
+
+    drawEffects(bodies, starView, camera.project, glow, armOpacity);
+    context.save();
+    for (const body of bodies.sort((a, b) => a.model.z - b.model.z)) {
+      context.globalAlpha = body.glow ? 1 : armOpacity;
+      drawSolid(body.model, body.glow, camera, reflection, finish);
+    }
+    context.restore();
   }
 
   function fitCanvas(target, drawingContext, ratio) {
@@ -480,49 +515,6 @@
     target.width = target.height = resolution;
     const scale = resolution / size;
     drawingContext.setTransform(scale, 0, 0, scale, 0, 0);
-  }
-
-  function timelineAt(elapsed) {
-    let orbitTime = elapsed;
-    if (elapsed > settleStart) {
-      // The final camera speed eases from its current rate to zero.
-      const settling = clampUnit((elapsed - settleStart) / settleDuration);
-      orbitTime = settleStart + settleTail * (settling + Math.sin(Math.PI * settling) / Math.PI);
-    }
-    const time = clampUnit((orbitTime - orbitStart) / orbitDuration);
-    const frequency = fullTurn * words.length;
-    const phase = time * frequency;
-    // Keep enough motion at each word's center for the orbit to read as one move.
-    const slowed = time - (4 * Math.sin(phase) - .5 * Math.sin(2 * phase)) / (3 * frequency);
-    return .27 * time + .73 * slowed;
-  }
-
-  function skyTurnAt(elapsed, wordTurn) {
-    const time = clampUnit((elapsed - orbitStart) / (playbackDuration - orbitStart));
-    const ramp = .14;
-    const fromEdge = Math.min(time, 1 - time);
-    // Ease into the turn and out of it, with a steady camera speed between the ramps.
-    const distance = fromEdge < ramp
-      ? (fromEdge - Math.sin(Math.PI * fromEdge / ramp) * ramp / Math.PI) / 2
-      : fromEdge - ramp / 2;
-    const turn = distance / (1 - ramp);
-    const steadyTurn = time <= .5 ? turn : 1 - turn;
-    // Keep the slowdowns at each word while easing the sky's speed changes.
-    return steadyTurn + .6 * (wordTurn - steadyTurn);
-  }
-
-  function revealWords(turn) {
-    const position = turn * words.length;
-    words.forEach((word, index) => {
-      const offset = Math.max(-1, Math.min(1, index + 1 - position));
-      const distance = Math.abs(offset);
-      const opacity = 1 - ease(clampUnit((distance - .14) / .60));
-      word.style.setProperty('--word-opacity', opacity);
-      word.style.setProperty('--word-x', offset * 78 + 'vw');
-      word.style.setProperty('--word-y', offset * 15 + 'svh');
-      word.style.setProperty('--word-angle', offset * -29 + 'deg');
-      word.style.setProperty('--word-scale', 1 + .14 * distance);
-    });
   }
 
   function followPointer(now, reduced) {
@@ -552,33 +544,45 @@
       size = width;
       pixelRatio = ratio;
       fitCanvas(canvas, context, pixelRatio);
-      // The guide is stretched with the logo after the intro.
       fitCanvas(guide, guideContext, pixelRatio * 1.5);
       fitCanvas(effects, effectContext, .35);
     }
 
-    const elapsed = Math.min(playbackDuration, now - introStarted);
     const reduced = reduceMotion.matches;
-    const intro = reduced ? 1 : clampUnit(elapsed / introDuration);
-    const next = reduced ? 0 : timelineAt(elapsed);
-    const orbitChanged = next !== progress;
+    // Keep the opening pose and the CSS entrance on one clock during slow startup frames.
+    const delta = Math.max(0, now - previousTick);
+    previousTick = now;
+    if (introAnimations.length && elapsed < 720 && delta < 2000) {
+      elapsed += Math.min(delta, 50);
+    } else {
+      elapsed += delta;
+    }
+    elapsed = reduced ? playbackDuration : Math.min(playbackDuration, elapsed);
+    if (introAnimations.length) {
+      for (const animation of introAnimations) {
+        if (animation.playState === 'idle') continue;
+        animation.currentTime = elapsed;
+        if (elapsed >= 720) animation.play();
+      }
+      if (elapsed >= 720) introAnimations = [];
+    }
+    const reveal = phase(elapsed, 720, 1850);
+    if (resized || reveal !== orbitProgress) {
+      orbitProgress = reveal;
+      drawOrbit(reveal);
+    }
     const pointerChanged = followPointer(now, reduced);
     const pointerInMotion = pointer.x !== pointerTarget.x || pointer.y !== pointerTarget.y;
 
-    if (resized || orbitChanged || intro !== introProgress || pointerChanged) {
-      progress = next;
-      introProgress = intro;
-      draw(progress, introProgress);
-      if (!reduced && orbitChanged) revealWords(progress);
+    if (resized || elapsed !== lastTime || pointerChanged) {
+      draw(elapsed);
     }
-    const nextSkyTurn = reduced ? 0 : skyTurnAt(elapsed, next);
-    if (nextSkyTurn !== skyTurn) {
-      skyTurn = nextSkyTurn;
-      hero.dispatchEvent(new CustomEvent('hero-orbit', { detail: skyTurn }));
+    if (elapsed !== lastTime) {
+      lastTime = elapsed;
+      hero.dispatchEvent(new CustomEvent('hero-orbit', { detail: elapsed / playbackDuration }));
     }
     if (!reduced && (elapsed < playbackDuration || pointerInMotion)) scheduleRender();
     const finished = !reduced && elapsed === playbackDuration;
-    hero.classList.toggle('is-settled', finished);
     stage.classList.toggle('is-floating', finished);
 
     if (canvas.hidden) {
@@ -593,46 +597,27 @@
     if (!animationFrame) animationFrame = requestAnimationFrame(render);
   }
 
-  function fitSettledArt() {
-    if (!desktopLayout.matches || !stage.clientWidth) return;
-
-    const style = getComputedStyle(art);
-    const offset = parseFloat(style.getPropertyValue('--settled-art-offset')) / 100;
-    const artScale = Number(style.getPropertyValue('--settled-art-scale'));
-    const center = art.clientWidth * (.5 + offset);
-    const leftRoom = center - copy.clientWidth - 16;
-    const rightRoom = art.clientWidth - center - 16;
-    const room = 2 * Math.min(leftRoom, rightRoom);
-    const maxLogoSpan = Math.min(room, art.clientHeight * .88);
-    // The projected mark occupies roughly two thirds of its square canvas.
-    const markSpan = stage.clientWidth * artScale * .66;
-    const logoZoom = Math.max(1, Math.min(1.5, maxLogoSpan / markSpan));
-    stage.style.setProperty('--settled-logo-zoom', logoZoom.toFixed(3));
-
-    const wordSpan = finalWord.offsetWidth * artScale;
-    const wordZoom = Math.min(logoZoom, room / wordSpan);
-    finalWord.style.setProperty('--settled-word-zoom', wordZoom.toFixed(3));
-  }
-
-  function resizeScene() {
-    fitSettledArt();
-    scheduleRender();
-  }
-
   function resetPointer() {
     if (pointerTarget.x === 0 && pointerTarget.y === 0) return;
     pointerTarget.x = pointerTarget.y = 0;
     scheduleRender();
   }
 
-  function updateMotion() {
-    hero.classList.toggle('has-hero-animation', !reduceMotion.matches);
-    if (reduceMotion.matches) resetPointer();
-  }
-
-  updateMotion();
-  fitSettledArt();
+  let previousTick = performance.now();
+  let elapsed = 0;
+  let introAnimations = [];
+  hero.classList.add('has-hero-animation');
   render();
+  if (!reduceMotion.matches && hero.getAnimations) {
+    introAnimations = hero.getAnimations({ subtree: true })
+      .filter(animation => animation.animationName?.startsWith('hero-'));
+    for (const animation of introAnimations) animation.pause();
+  }
+  // The static orbit also needs the loaded font when motion is reduced.
+  document.fonts.ready.then(() => {
+    orbitProgress = -1;
+    scheduleRender();
+  });
 
   hero.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
@@ -643,16 +628,14 @@
   }, { passive: true });
   hero.addEventListener('pointerleave', resetPointer);
   window.addEventListener('blur', resetPointer);
-  window.addEventListener('resize', resizeScene);
+  window.addEventListener('resize', scheduleRender);
   window.addEventListener('pageshow', scheduleRender);
   if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(resizeScene);
-    observer.observe(art);
-    observer.observe(copy);
+    const observer = new ResizeObserver(scheduleRender);
     observer.observe(stage);
   }
   reduceMotion.addEventListener('change', () => {
-    updateMotion();
+    if (reduceMotion.matches) resetPointer();
     scheduleRender();
   });
 })();
