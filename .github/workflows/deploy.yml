@@ -27,5 +27,5 @@ jobs:
           REG_USER: ${{ secrets.REG_USER }}
           REG_PASSWORD: ${{ secrets.REG_PASSWORD }}
           REG_PATH: ${{ secrets.REG_PATH }}
-          PUBLISH: ${{ github.event_name == 'push' && vars.REG_DEPLOY_ENABLED == 'true' }}
+          PUBLISH: ${{ github.event_name == 'push' && vars.REG_DEPLOY_ENABLED != 'false' }}
         run: python3 -I .github/deploy.py
