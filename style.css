@@ -1329,7 +1329,7 @@ html:has(.gallery-preview[open]) { overflow: hidden; }
   text-wrap: pretty;
 }
 
-.chapter-demo-link {
+.chapter-offer-link, .chapter-demo-link {
   position: relative;
   display: inline-flex;
   min-height: 44px;
@@ -1346,7 +1346,12 @@ html:has(.gallery-preview[open]) { overflow: hidden; }
   text-decoration: none;
 }
 
-.chapter-demo-link:is(:hover, :focus-visible) {
+.chapter-offer-link {
+  margin-top: clamp(12px, 1.2vw, 20px);
+  border-color: var(--accent);
+}
+
+:is(.chapter-offer-link, .chapter-demo-link):is(:hover, :focus-visible) {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
