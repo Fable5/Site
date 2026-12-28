@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" fill="none">
+  <defs>
+    <g id="vent" stroke="#49636f" stroke-width="1.1">
+      <path d="M185 44q13-2 19 2l-5 9q-7-2-14 0z"/>
+      <path d="M194 62v7"/>
+    </g>
+    <circle id="bolt" cx="194" cy="100" r="4"/>
+  </defs>
+  <g stroke="#49636f" stroke-width="1" opacity=".8">
+    <circle cx="194" cy="126" r="104" stroke-dasharray="3 5"/>
+    <path d="M64 126h274M194 15v222" stroke-dasharray="8 4 2 4"/>
+    <path d="M90 190v37h208v-36M85 232l10-10m198 10 10-10M99 62l-25-24H40m6-4v8M304 98l44-44h39m-6-4v8M290 168l53 34h44m-6-4v8"/>
+  </g>
+  <g stroke="#49636f" stroke-width="1.35">
+    <circle cx="194" cy="126" r="92" fill="#8faabb" fill-opacity=".065"/>
+    <circle cx="194" cy="126" r="84"/>
+    <circle cx="194" cy="126" r="64"/>
+    <circle cx="194" cy="126" r="51" stroke-dasharray="4 5"/>
+    <circle cx="194" cy="126" r="37" fill="#8faabb" fill-opacity=".065"/>
+    <circle cx="194" cy="126" r="15"/>
+    <use href="#vent"/><use href="#vent" transform="rotate(30 194 126)"/><use href="#vent" transform="rotate(60 194 126)"/>
+    <use href="#vent" transform="rotate(90 194 126)"/><use href="#vent" transform="rotate(120 194 126)"/><use href="#vent" transform="rotate(150 194 126)"/>
+    <use href="#vent" transform="rotate(180 194 126)"/><use href="#vent" transform="rotate(210 194 126)"/><use href="#vent" transform="rotate(240 194 126)"/>
+    <use href="#vent" transform="rotate(270 194 126)"/><use href="#vent" transform="rotate(300 194 126)"/><use href="#vent" transform="rotate(330 194 126)"/>
+    <use href="#bolt"/><use href="#bolt" transform="rotate(72 194 126)"/><use href="#bolt" transform="rotate(144 194 126)"/><use href="#bolt" transform="rotate(216 194 126)"/><use href="#bolt" transform="rotate(288 194 126)"/>
+    <path d="M184 126h20m-10-10v20"/>
+  </g>
+  <g stroke="#a9533c" stroke-width="1.35" stroke-linejoin="round">
+    <path d="m259 86 23-8 21 9 11 31v21l-11 27-21 10-23-8 6-16v-50z" fill="#a9533c" fill-opacity=".065"/>
+    <path d="m268 99 15-7 12 6 8 23v16l-8 20-12 5-15-6m21-50v42"/>
+    <circle cx="291" cy="128" r="7"/>
+  </g>
+</svg>

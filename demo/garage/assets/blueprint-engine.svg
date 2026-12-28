@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" fill="none">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <path d="M0 0v7" stroke="#79909b" stroke-opacity=".43"/>
+    </pattern>
+    <g id="cylinder" stroke="#49636f" stroke-width="1.35">
+      <path d="M-24 62v70l9 8h30l9-8V62M-19 64v65m38-65v65"/>
+      <path d="M-16 88V76h32v12l-4 12h-24z" fill="#93afbe" fill-opacity=".065"/>
+      <path d="M-16 80h32m-32 5h32" stroke="#a9533c"/>
+      <circle cy="92" r="4"/>
+    </g>
+    <g id="bearing" stroke="#49636f" stroke-width="1.15">
+      <circle r="15"/><circle r="8"/>
+      <path d="M-20 0h9m22 0h9M0-20v9m0 22v9" stroke-dasharray="3 2"/>
+    </g>
+  </defs>
+  <g stroke="#49636f" stroke-width="1" opacity=".8">
+    <path d="M64 37v185m294-185v185M64 215h294M59 220l10-10m284 10 10-10M42 54v128m-5-123 10-10m-10 138 10-10M49 54h20m-20 128h20"/>
+    <path d="M49 157h326M210 27v192" stroke-dasharray="8 4 2 4"/>
+    <path d="M292 74l36-42h64m-6-4v8M323 162l43 28h26m-6-4v8"/>
+  </g>
+  <g stroke="#49636f" stroke-width="1.35" stroke-linejoin="round">
+    <path d="M80 54h251l15 15v55l-16 16v34l-19 15H102l-18-15v-40l-13-14V66z" fill="#9ab4c4" fill-opacity=".065"/>
+    <path d="M77 62h261v-9H77zm10 72h21v38l11 6h183l13-10v-35h16v45l-21 13H102l-15-16z" fill="url(#hatch)"/>
+    <path d="M118 160h178m-152-9h121m-154 25h197M88 69h22m201 0h23"/>
+    <use href="#cylinder" x="138"/><use href="#cylinder" x="210"/><use href="#cylinder" x="282"/>
+    <path d="m135 100 8-2 17 42-9 5zm71 1 8-1 5 38-9 1zm74-1 8 2-13 43-9-3z" fill="#93afbe" fill-opacity=".065"/>
+    <path d="M112 157h16l14-10h27l16 10h14l13-9h15l14 9h15l15-11h23l13 11h20" stroke="#a9533c" stroke-width="1.65"/>
+    <use href="#bearing" x="155" y="151"/><use href="#bearing" x="219" y="151"/><use href="#bearing" x="278" y="151"/>
+  </g>
+  <g fill="#a9533c"><circle cx="292" cy="74" r="3"/><circle cx="323" cy="162" r="3"/></g>
+</svg>

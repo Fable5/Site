@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Пример прайс-листа автосервиса. Суммы указаны для демонстрации.">
+  <meta name="theme-color" content="#171b1c"><title>Цены автосервиса</title>
+  <link rel="stylesheet" href="css/style.css"><script src="js/config.js" defer></script><script src="js/data.js" defer></script><script src="js/main.js" defer></script>
+</head>
+<body data-page="prices">
+  <a class="skip-link" href="#main">Перейти к содержимому</a><div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero page-hero--prices"><div class="container"><p class="eyebrow eyebrow--light">Ориентиры по стоимости</p><h1>Понятно о цене<br><em>до начала работ.</em></h1><p>Демонстрационный прайс показывает, какие услуги могут иметь фиксированную цену и когда для расчёта нужен осмотр.</p><a class="button button--accent" href="contacts.html#booking">Записаться</a></div></section>
+    <section class="section-pad" aria-labelledby="price-list-title">
+      <div class="container prices-layout">
+        <div class="prices-intro">
+          <div><p class="eyebrow">Демонстрационный прайс</p><h2 id="price-list-title">Ориентировочные <em>цены.</em></h2></div>
+          <p class="muted-copy">Все суммы условные и приведены для примера.</p>
+        </div>
+        <div class="price-table-wrap">
+          <table class="price-table" aria-labelledby="price-list-title">
+            <thead><tr><th scope="col">Услуга</th><th class="price-note" scope="col">Примечание</th><th scope="col">Стоимость</th></tr></thead>
+            <tbody id="price-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="section-pad section-pad--warm"><div class="container faq-layout"><div><p class="eyebrow">Частые вопросы</p><h2>Сначала — <em>ясность.</em></h2></div><div class="faq-list" id="faq-list"></div></div></section>
+  </main><div id="site-footer"></div>
+</body>
+</html>

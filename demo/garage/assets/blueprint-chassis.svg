@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" fill="none">
+  <defs>
+    <g id="tire" stroke="#49636f" stroke-width="1.15">
+      <rect x="-23" y="-12" width="46" height="24" rx="6" fill="#8faabb" fill-opacity=".065"/>
+      <path d="M-15-7v14m7-14v14M0-7v14m8-14v14m7-14v14"/>
+    </g>
+  </defs>
+  <g stroke="#49636f" stroke-width="1" opacity=".8">
+    <path d="M64 126h314m-258-87v174m195-174v174" stroke-dasharray="8 4 2 4"/>
+    <path d="M63 92V44h316v48M58 49l10-10m306 10 10-10M120 189v31m195-31v31m-195-7h195m-200 5 10-10m185 10 10-10"/>
+    <path d="M168 98l-24-45h-22m6-4v8M266 123l61 52h45m-6-4v8"/>
+  </g>
+  <g stroke="#49636f" stroke-width="1.35" stroke-linejoin="round">
+    <path d="M85 91q12-23 45-25h169q37 1 55 27l14 19v27l-14 20q-18 25-55 27H130q-33-2-45-25l-13-20v-30z" fill="#8faabb" fill-opacity=".065"/>
+    <path d="m147 85 29 9h79l25-9 20 17v47l-20 18-25-9h-79l-29 9-21-19v-45zm32 12v57m73-57v57M138 102h25m-25 46h25m103-46h24m-24 46h24"/>
+    <path d="M120 91v69m195-69v69"/>
+    <use href="#tire" x="120" y="83"/><use href="#tire" x="120" y="169"/>
+    <use href="#tire" x="315" y="83"/><use href="#tire" x="315" y="169"/>
+    <circle cx="120" cy="126" r="10"/><circle cx="315" cy="126" r="10"/>
+    <path d="m132 113 18-8 23 11v20l-23 11-18-8z"/>
+  </g>
+  <g stroke="#a9533c" stroke-width="1.35" stroke-linejoin="round">
+    <path d="m174 117 17-7h28l12 9v14l-12 9h-28l-17-7z" fill="#a9533c" fill-opacity=".065"/>
+    <path d="M231 126h73m-90-12v24m-10-24v24m-10-24v24m72-17v10"/>
+    <circle cx="267" cy="126" r="6"/>
+  </g>
+</svg>

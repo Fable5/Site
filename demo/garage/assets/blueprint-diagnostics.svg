@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" fill="none">
+  <defs>
+    <pattern id="screen-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10V0h10" stroke="#49636f" stroke-opacity=".45"/>
+    </pattern>
+    <circle id="pin" r="2.2"/>
+  </defs>
+  <g stroke="#49636f" stroke-width="1" opacity=".84">
+    <path d="M82 42v181m154-181v181M82 216h154m-159 5 10-10m144 10 10-10M55 54v132m-5-127 10-10m-10 142 10-10M61 54h16m-16 132h16"/>
+    <path d="M158 26v183m108-78h130" stroke-dasharray="8 4 2 4"/>
+    <path d="m199 81 45-48h49m-6-4v8m62 110 22 29h26m-6-4v8"/>
+  </g>
+  <g stroke="#49636f" stroke-width="1.35" stroke-linejoin="round">
+    <path d="M99 54h116l17 16v100l-17 16H99l-17-16V70z" fill="#8faabb" fill-opacity=".065"/>
+    <path d="M102 63h110l11 11v91l-11 12H102l-11-12V74z"/>
+    <rect x="106" y="76" width="103" height="53" rx="3" fill="url(#screen-grid)"/>
+    <rect x="105" y="145" width="19" height="13" rx="3"/>
+    <rect x="190" y="145" width="19" height="13" rx="3"/>
+    <circle cx="157" cy="153" r="17"/><circle cx="157" cy="153" r="7"/>
+    <path d="M157 136v7m0 20v7m-17-17h7m20 0h7M143 186v9h28v-9"/>
+    <path d="M157 195c0 25 61 24 83 11 24-14 12-51 26-61 8-6 14-9 23-10"/>
+    <path d="m289 119 11-7h52l18 13v13l-18 13h-52l-11-7z" fill="#8faabb" fill-opacity=".065"/>
+    <path d="m306 119 5 25h38l5-25zM295 123v17"/>
+    <use href="#pin" x="316" y="127"/><use href="#pin" x="325" y="127"/><use href="#pin" x="334" y="127"/><use href="#pin" x="343" y="127"/>
+    <use href="#pin" x="318" y="136"/><use href="#pin" x="327" y="136"/><use href="#pin" x="336" y="136"/><use href="#pin" x="345" y="136"/>
+  </g>
+  <g stroke="#a9533c" stroke-width="1.35" stroke-linejoin="round">
+    <path d="M112 111h14l8-13 7 19 10-32 7 26h11l6-9 5 14 7-20 7 15h8"/>
+    <path d="M116 169h10m61 0h10"/>
+  </g>
+</svg>

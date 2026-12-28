@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Контакты и форма записи на обслуживание на сайте «Гараж».">
+  <meta name="theme-color" content="#171b1c"><title>Контакты и запись — Гараж</title>
+  <link rel="stylesheet" href="css/style.css"><script src="js/config.js" defer></script><script src="js/data.js" defer></script><script src="js/main.js" defer></script>
+</head>
+<body data-page="contacts">
+  <a class="skip-link" href="#main">Перейти к содержимому</a><div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero page-hero--contacts"><div class="container"><p class="eyebrow eyebrow--light">Контакты и запись</p><h1>Давайте разберёмся<br><em>с вашей задачей.</em></h1><p>Выберите услугу и расскажите, что беспокоит в автомобиле.</p></div></section>
+    <section class="section-pad" id="booking"><div class="container contacts-layout"><div class="contact-details"><p class="eyebrow">Контакты</p><h2>Контактная<br><em>информация.</em></h2><dl class="contact-list" id="contact-list"></dl><div class="map-placeholder"><span class="map-placeholder__cross" aria-hidden="true">+</span><strong>Адрес мастерской</strong><p>Контакты приведены для примера.</p></div></div>
+      <div class="booking-panel"><p class="eyebrow">Запись на обслуживание</p><h2>Расскажите<br><em>о задаче.</em></h2><form id="booking-form" aria-describedby="booking-note" novalidate>
+        <div class="form-row"><div class="form-field"><label for="customer-name">Ваше имя <span aria-hidden="true">*</span></label><input id="customer-name" name="name" autocomplete="name" required aria-describedby="name-error"><small class="field-error" id="name-error"></small></div><div class="form-field"><label for="customer-phone">Телефон <span aria-hidden="true">*</span></label><input id="customer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required aria-describedby="phone-error"><small class="field-error" id="phone-error"></small></div></div>
+        <div class="form-row"><div class="form-field"><label for="requested-service">Услуга <span aria-hidden="true">*</span></label><select id="requested-service" name="service" required aria-describedby="service-error"><option value="">Выберите направление</option></select><small class="field-error" id="service-error"></small></div><div class="form-field"><label for="car-model">Автомобиль <span class="optional">необязательно</span></label><input id="car-model" name="car" autocomplete="off" placeholder="Марка и модель"></div></div>
+        <div class="form-field"><label for="customer-comment">Комментарий <span class="optional">необязательно</span></label><textarea id="customer-comment" name="comment" rows="4" placeholder="Коротко опишите, что происходит"></textarea></div>
+        <label class="consent-field"><input type="checkbox" id="privacy-consent" required aria-describedby="consent-error"><span>Я понимаю, <a href="privacy.html" target="_blank" rel="noopener">как обрабатываются данные формы</a></span></label><small class="field-error" id="consent-error"></small>
+        <button class="button button--accent button--submit" type="submit">Оставить заявку</button><p class="form-status" id="form-status" role="status" aria-live="polite"></p><p class="form-disclaimer" id="booking-note">Данные из формы никуда не отправляются.</p>
+      </form></div></div></section>
+  </main><div id="site-footer"></div>
+</body>
+</html>
