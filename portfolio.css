@@ -116,22 +116,28 @@ html.portfolio-page {
   border-radius: 100px;
 }
 .demo-link svg { width: 1em; height: 1em; }
-#garage-bot {
+.work-feature {
   display: grid;
   grid-column: 1/-1;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: 3fr 2fr;
   align-items: center;
   border-radius: 12px;
-  background: radial-gradient(ellipse 52% 120% at 75% 82%, #293846 0%, #101318 70%, #0c0d0f);
+  background: #0c0d0f;
   border: 1px solid #ffffff1f;
 }
-#garage-bot .work-caption {
-  grid-area: 1/1;
+#garage-bot {
+  grid-template-columns: 2fr 3fr;
+  background: radial-gradient(ellipse 52% 120% at 75% 82%, #293846 0%, #101318 70%, #0c0d0f);
+}
+@media (width >= 740px) {
+  #garage-bot .work-caption { grid-area: 1/1; padding-right: 0; }
+}
+.work-feature .work-caption {
   display: block;
   margin: 0;
-  padding: clamp(28px, 4vw, 64px) 0 clamp(28px, 4vw, 64px) clamp(24px, 3.8vw, 52px);
+  padding: clamp(28px, 4vw, 64px) clamp(24px, 3.8vw, 52px);
 }
-#garage-bot h2 + p {
+.work-feature h2 + p {
   margin: 16px 0 24px;
   max-width: 36ch;
   font-size: clamp(1rem, 1.3vw, 1.17rem);
@@ -235,15 +241,15 @@ html:has(.work-viewer[open]) { overflow: hidden; }
   .work-intro h1 { font-size: 10vw; }
   .work-intro p { max-width: 60%; margin-top: 12px; font-size: clamp(.82rem, 3.25vw, 1rem); }
   .planet { width: 86%; right: -16%; }
-  #garage-bot { display: flex; flex-direction: column; align-items: stretch; }
+  .work-feature { display: flex; flex-direction: column; align-items: stretch; }
   #garage-bot .work-cover { height: min(65vw, 350px); border-radius: 10px 10px 0 0; }
-  #garage-bot .work-caption { padding: 24px; }
+  .work-feature .work-caption { padding: 24px; }
   #garage-bot img { width: 36%; left: 11%; }
   .work-contact { flex-direction: column; text-align: center; }
 }
 @media (width < 460px) {
   .work-caption h2 { font-size: clamp(1.12rem, 5.55vw, 1.45rem); }
   .work-cover > svg { width: 34px; height: 34px; padding: 7px; right: 8px; bottom: 8px; }
-  #garage-bot h2 { font-size: 1.54rem; }
+  .work-feature h2 { font-size: 1.54rem; }
   .work-contact h2 { max-width: 11ch; }
 }

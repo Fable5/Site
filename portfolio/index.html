@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
   <title>Портфолио — сайты и Telegram-боты студии НОДСТАР</title>
-  <meta name="description" content="Демопроекты НОДСТАР. Посмотрите сайт автосервиса «Гараж», галерею Клода Моне и Telegram-бота для записи в мастерскую.">
+  <meta name="description" content="Демопроекты НОДСТАР. Посмотрите сайты типографии и автосервиса «Гараж», галерею Клода Моне и Telegram-бота для записи в мастерскую.">
   <link rel="canonical" href="https://nodstar.ru/portfolio/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="НОДСТАР">
   <meta property="og:url" content="https://nodstar.ru/portfolio/">
   <meta property="og:title" content="Портфолио — сайты и Telegram-боты студии НОДСТАР">
-  <meta property="og:description" content="Демопроекты НОДСТАР. Посмотрите сайт автосервиса «Гараж», галерею Клода Моне и Telegram-бота для записи в мастерскую.">
+  <meta property="og:description" content="Демопроекты НОДСТАР. Посмотрите сайты типографии и автосервиса «Гараж», галерею Клода Моне и Telegram-бота для записи в мастерскую.">
   <meta property="og:image" content="https://nodstar.ru/assets/nodstar-share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/style.css?v=portfolio-nav">
   <script defer src="/analytics.js"></script>
   <script defer src="/site-header.js"></script>
-  <link rel="stylesheet" href="/portfolio.css">
+  <link rel="stylesheet" href="/portfolio.css?v=print">
   <script defer src="/portfolio.js"></script>
 </head>
 <body id="top">
@@ -144,7 +144,22 @@
             <a href="/assets/portfolio/monet-biography.webp">Биография художника</a>
           </div>
         </article>
-        <article id="garage-bot">
+        <article class="work-feature" id="print">
+          <a class="work-cover" href="/assets/portfolio/print-home.webp" aria-label="Смотреть скриншоты сайта типографии">
+            <img src="/assets/portfolio/print-home.webp" loading="lazy" width="1902" height="1079" alt="Первый экран сайта типографии с объёмными визитками">
+            <svg aria-hidden="true"><use href="#enlarge"/></svg>
+          </a>
+          <div class="work-caption">
+            <p>Сайт для бизнеса · Концепт</p>
+            <h2>Типография</h2>
+            <p>Переверните 3D-визитки, чтобы рассмотреть печать с обеих сторон. В калькуляторе можно выбрать продукцию и рассчитать стоимость тиража.</p>
+            <a class="demo-link" href="/demo/print/" target="_blank" rel="noopener" aria-label="Открыть демо сайта типографии в новой вкладке">Демо <svg aria-hidden="true"><use href="#open-demo"/></svg></a>
+          </div>
+          <div hidden>
+            <a href="/assets/portfolio/print-mobile.webp">Сайт типографии на телефоне</a>
+          </div>
+        </article>
+        <article class="work-feature" id="garage-bot">
           <a class="work-cover" href="/assets/portfolio/packages-telegram-bot.jpg" aria-label="Смотреть скриншоты Telegram-бота">
             <img src="/assets/portfolio/packages-telegram-bot.jpg" loading="lazy" width="616" height="922" alt="Уведомление о новой заявке в боте «Гараж»">
             <img src="/assets/portfolio/autoservice-bot-menu.jpg" loading="lazy" width="931" height="1280" alt="Меню Telegram-бота мастерской">
