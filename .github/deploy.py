@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import ssl
 import subprocess
+from urllib.parse import quote
+from urllib.request import urlopen
 
 
 STATE = ".nodstar-published-v1.json"
@@ -148,6 +150,25 @@ def publish(ftp, files):
         print(f"No longer tracked for publication, kept on server: {sorted(removed)}")
 
 
+def verify_demos(files):
+    """Report public HTTPS results separately from successful FTPS transfers."""
+    for name in files:
+        path = Path(name)
+        if not (len(path.parts) == 3 and path.parts[0] == "demo" and path.name == "index.html"):
+            continue
+        url = "https://nodstar.ru/" + quote(path.parent.as_posix()) + "/"
+        expected = path.read_bytes()
+        try:
+            with urlopen(url, timeout=12) as response:
+                if (response.status == 200 and response.geturl() == url
+                        and response.read(len(expected) + 1) == expected):
+                    print(f"Verified {url} HTTP 200, HTML matches commit")
+                else:
+                    print(f"::warning::{url} returned HTTP {response.status}, check redirect or HTML")
+        except OSError as error:
+            print(f"::warning::Could not verify {url} after upload: {error}")
+
+
 def main():
     user, password, root = (os.environ[key] for key in ("REG_USER", "REG_PASSWORD", "REG_PATH"))
     if not user or not password or not root or ".." in root.split("/"):
@@ -170,6 +191,7 @@ def main():
                for name in files if name.endswith(".html")):
             raise SystemExit("Check contact email before replacing info@nodstar.ru")
         publish(ftp, files)
+    verify_demos(files)
 
 
 if __name__ == "__main__":

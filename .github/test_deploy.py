@@ -95,6 +95,22 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.ftp.sync(["index.html"]), [])
         self.assertIn(self.files[0], self.ftp.data)
 
+    def test_https_check_only_requests_demo_folders(self):
+        with patch.object(deploy, "urlopen") as request, patch("builtins.print") as log:
+            response = request.return_value.__enter__.return_value
+            response.status = 200
+            response.geturl.return_value = "https://nodstar.ru/demo/test/"
+            response.read.return_value = b"old"
+            deploy.verify_demos(self.files)
+            request.assert_called_once_with("https://nodstar.ru/demo/test/", timeout=12)
+            self.assertIn("HTML matches commit", log.call_args.args[0])
+            response.read.return_value = b"other"
+            deploy.verify_demos(self.files)
+            self.assertIn("::warning::", log.call_args.args[0])
+            request.side_effect = TimeoutError()
+            deploy.verify_demos(self.files)
+            self.assertIn("::warning::", log.call_args.args[0])
+
     def test_filter(self):
         for name in ("demo/a/.env", "demo/a/.git/file.js", "demo/a/node_modules/file.js",
                      "demo/a/package.json", "demo/a/test.php", "demo/a/tool.py", "demo/a/source.psd"):
